@@ -50,6 +50,39 @@ Check one archive using the repository's extractor. This command reads a sample 
 python src/extract_text.py 2013 --peek
 ```
 
+## Download the raw files for classic measures
+
+Please stay in the folder `data/raw/` created above.
+
+
+### 1. USPTO office actions
+
+Open the USPTO release page. Under **Download individual data files**, choose **CSV** in the **citations** row. If the portal displays a temporary signed URL, open it in your browser to download the ZIP. Save the archive as `data/raw/citations.csv.zip` (about 623 MB). This file lists the prior art cited by examiners during examination. [USPTO download page](https://www.uspto.gov/ip-policy/economic-research/research-datasets/office-action-research-dataset-patents) · [USPTO column definitions](https://www.uspto.gov/sites/default/files/documents/Variable%20tables_v20171120.pdf)
+
+```sh
+unzip -t data/raw/citations.csv.zip
+```
+
+### 2. PatentsView – IPC classifications at grant
+
+The `g_ipc_at_issue` table contains IPC codes assigned to granted patents from 1976 onwards. We use IPC rather than CPC because CPC is incomplete before 2012 in HUPD. Prefer classifications assigned at grant time over subsequently reclassified codes to reduce look-ahead bias. [PatentsView bulk data](https://www.uspto.gov/ip-policy/economic-research/patentsview/data)
+
+Save the file as `data/raw/g_ipc_at_issue.tsv.zip` and verify it loads:
+
+```sh
+python3 -c "import zipfile, pandas as pd; z=zipfile.ZipFile('data/raw/g_ipc_at_issue.tsv.zip'); print(pd.read_csv(z.open(z.namelist()[0]), sep='\t', nrows=3))"
+```
+
+### 3. PatentsView – patent applications
+
+The `g_application` table provides filing dates for granted patents, used to place each granted patent in the correct year window for the comparison pool. [PatentsView bulk data](https://www.uspto.gov/ip-policy/economic-research/patentsview/data)
+
+Save the file as `data/raw/g_application.tsv.zip`. Note that some older records carry malformed filing dates (e.g. `1074-08-14` instead of `1974-08-14`). All downstream scripts filter to filing years 1976–2016, which removes these records.
+
+```sh
+python3 -c "import zipfile, pandas as pd; z=zipfile.ZipFile('data/raw/g_application.tsv.zip'); print(pd.read_csv(z.open(z.namelist()[0]), sep='\t', nrows=3))"
+```
+
 ## Baseline training inputs
 
 The model reads the prepared application table for labels and splits. When rebuilding it, join the USPTO `app_id` to HUPD's `application_number` as an eight-digit string. Use the first `CTNF` office action per application to derive the two labels. The agreed pre-AIA split is training on 2008–2010 filings, validation on 2011 filings, and testing on 2012 filings plus filings from 1 January through 15 March 2013. Treat applications without an observed qualifying action as missing labels. [Application table and splits](https://github.com/SergiBF-IBZ/patent-novelty-ml/issues/2) · [USPTO column definitions](https://www.uspto.gov/sites/default/files/documents/Variable%20tables_v20171120.pdf)
