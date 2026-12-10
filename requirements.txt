@@ -1,0 +1,12 @@
+# HUPD is loaded through a dataset script, which needs datasets < 4.0
+datasets<4.0
+pandas
+pyarrow
+numpy
+scikit-learn
+matplotlib
+seaborn
+jupyter
+tqdm
+sentence-transformers
+pyUSPTO

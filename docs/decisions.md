@@ -7,3 +7,19 @@ Use **15 years** as the target lookback for issue #9. The filing-to-filing age r
 Use only references named in each training application's first non-final office action in the Research Dataset, counting each reference once per application. The filing cohorts are 2008–2010 and 16 March 2013 through 2014. The latter is a check on the available Research Dataset subset of the post-AIA cohort. Match US pre-grant publication identifiers to HUPD and grant identifiers to PatentsView or HUPD. We obtained strictly earlier filing dates for **230,675 of 307,288** pre-AIA references (75.07%) and **187,025 of 221,780** post-AIA references (84.33%). The age percentiles apply to that dated subset, which leaves out foreign, non-patent and other unmatched references, as well as same-day or later filings. [USPTO variable tables](https://www.uspto.gov/sites/default/files/documents/Variable%20tables_v20171120.pdf) · [PatentsView data](https://www.uspto.gov/ip-policy/economic-research/patentsview/data)
 
 The current 2006 text cutoff retains at most **36.46%** of dated pre-AIA references and **72.03%** of dated post-AIA references by filing date alone. Starting in 2004 would raise these upper bounds to **59.90%** and **83.98%**. A comparison pool that meets the target needs older text, such as USPTO grant text with filing dates joined from PatentsView. With the current corpus, issue #9 can report results for the available portion of the 15-year window and show pool size by filing year. [Issue #9](https://github.com/SergiBF-IBZ/patent-novelty-ml/issues/9)
+
+## Two legal blocks and the splits
+
+The America Invents Act changed what counts as prior art for applications filed from 16 March 2013, so we analyse two blocks separately. Pre-AIA (filed 2008 to 15 March 2013): train 2008–2010, validation 2011, test 2012 to 15 March 2013. Post-AIA (filed 16 March 2013 to 2016): train to 2014, validation 2015, test 2016. Hyperparameters are tuned by cross-validation inside the training years with folds grouped by filing year; the validation year is used to choose between models; the final model is refit on training and validation years and tested once. [Issue #2](https://github.com/SergiBF-IBZ/patent-novelty-ml/issues/2)
+
+## No 2017–2018 filings
+
+HUPD has about 32,000 filings in 2018 (almost all January–April) and 2017 is about 20% short in every month, not at random: G06F drops 39% against 2016, continuations rise from 29% to 37% and foreign applicants from 41% to 48%. A 2017 test set would over-represent some kinds of applications, so the post-AIA test year is 2016. [Notebook 02](../notebooks/02_data_checks.ipynb)
+
+## Label sources and the §102 definition
+
+Pre-AIA labels come from the Office Action Research Dataset (letters up to 11 July 2017); post-AIA labels from the USPTO Office Action Rejection API, which has no 2017 gap and covers applications missing from the research dataset. The label is the first non-final office action (CTNF). In the API, §102 counts only rows with section 102 and category "rejected": the overall has_rej_102 flag also counts letters that only quote the §102 text. On 300 letters from 2014–2016, the two sources agree on 99% of §103 labels and 93% of §102 labels; with this definition the API finds §102 about 3 points less often, a caveat for comparisons across blocks. [Notebook 02](../notebooks/02_data_checks.ipynb) · [Issue #1](https://github.com/SergiBF-IBZ/patent-novelty-ml/issues/1)
+
+## Applications table
+
+`data/processed/applications.parquet` has 510,413 labelled applications (78% of pre-AIA and 88% of post-AIA applications in scope have a first non-final letter). Letters with a parsing flag (17.5% pre-AIA, 1.2% post-AIA) are excluded from the main results and included as a robustness check. Examiner names are replaced by anonymous IDs (8,537 examiners). [Issue #2](https://github.com/SergiBF-IBZ/patent-novelty-ml/issues/2)
