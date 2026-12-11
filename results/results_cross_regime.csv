@@ -1,0 +1,9 @@
+target,model,trained_on,test_auc,ci_low,ci_high,n_train,n_test
+y102,controls + claims,pre-AIA (2008-2011),0.6309,0.6263,0.6353,170936,58522
+y102,controls + claims,post-AIA (2013-2015),0.637,0.6326,0.6415,161080,58522
+y102,controls + claims + examiner,pre-AIA (2008-2011),0.6498,0.6451,0.6542,170936,58522
+y102,controls + claims + examiner,post-AIA (2013-2015),0.7175,0.7131,0.7217,161080,58522
+y103,controls + claims,pre-AIA (2008-2011),0.6077,0.6024,0.6129,170936,58522
+y103,controls + claims,post-AIA (2013-2015),0.6161,0.6107,0.6216,161080,58522
+y103,controls + claims + examiner,pre-AIA (2008-2011),0.7151,0.7107,0.7196,170936,58522
+y103,controls + claims + examiner,post-AIA (2013-2015),0.7701,0.7656,0.7742,161080,58522

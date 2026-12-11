@@ -1,0 +1,33 @@
+block,year,target,model,n_train,n_test,auc
+pre,2009,y102,controls + claims,43178,42304,0.6083
+pre,2009,y102,controls + claims + examiner,43178,42304,0.6633
+pre,2009,y103,controls + claims,43178,42304,0.6112
+pre,2009,y103,controls + claims + examiner,43178,42304,0.7524
+pre,2010,y102,controls + claims,85482,36232,0.6094
+pre,2010,y102,controls + claims + examiner,85482,36232,0.6702
+pre,2010,y103,controls + claims,85482,36232,0.6121
+pre,2010,y103,controls + claims + examiner,85482,36232,0.7608
+pre,2011,y102,controls + claims,121714,49222,0.6065
+pre,2011,y102,controls + claims + examiner,121714,49222,0.6646
+pre,2011,y103,controls + claims,121714,49222,0.6176
+pre,2011,y103,controls + claims + examiner,121714,49222,0.7637
+pre,2012,y102,controls + claims,170936,53467,0.6136
+pre,2012,y102,controls + claims + examiner,170936,53467,0.6785
+pre,2012,y103,controls + claims,170936,53467,0.6208
+pre,2012,y103,controls + claims + examiner,170936,53467,0.7686
+pre,2013,y102,controls + claims,224403,13336,0.6183
+pre,2013,y102,controls + claims + examiner,224403,13336,0.6944
+pre,2013,y103,controls + claims,224403,13336,0.5911
+pre,2013,y103,controls + claims + examiner,224403,13336,0.7775
+post,2014,y102,controls + claims,43080,58663,0.6304
+post,2014,y102,controls + claims + examiner,43080,58663,0.6937
+post,2014,y103,controls + claims,43080,58663,0.6027
+post,2014,y103,controls + claims + examiner,43080,58663,0.7525
+post,2015,y102,controls + claims,101743,59337,0.6327
+post,2015,y102,controls + claims + examiner,101743,59337,0.7085
+post,2015,y103,controls + claims,101743,59337,0.6129
+post,2015,y103,controls + claims + examiner,101743,59337,0.77
+post,2016,y102,controls + claims,161080,58522,0.637
+post,2016,y102,controls + claims + examiner,161080,58522,0.7175
+post,2016,y103,controls + claims,161080,58522,0.6161
+post,2016,y103,controls + claims + examiner,161080,58522,0.7701
