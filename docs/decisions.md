@@ -23,3 +23,7 @@ Pre-AIA labels come from the Office Action Research Dataset (letters up to 11 Ju
 ## Applications table
 
 `data/processed/applications.parquet` has 510,413 labelled applications (78% of pre-AIA and 88% of post-AIA applications in scope have a first non-final letter). Letters with a parsing flag (17.5% pre-AIA, 1.2% post-AIA) are excluded from the main results and included as a robustness check. Examiner names are replaced by anonymous IDs (8,537 examiners). [Issue #2](https://github.com/SergiBF-IBZ/patent-novelty-ml/issues/2)
+
+## Examiner strictness
+
+Examiner strictness is each examiner's rejection rate, shrunk toward the art-unit average when the examiner has few applications (shrinkage strength chosen on the validation year). Rates use only earlier years: training rows use leave-one-out rates, validation rows rates from training years, test rows rates from training and validation years. Examiner IDs are anonymous; only aggregates are reported. Result: the examiner predicts the first decision better than the claims, especially for §103 (test AUC 0.76 vs 0.62), and adds 0.06 (§102) and 0.09 (§103) beyond the art unit alone. Examiners may specialise within art units, so part of this effect can reflect narrower technology niches. [Issue #14](https://github.com/SergiBF-IBZ/patent-novelty-ml/issues/14)
