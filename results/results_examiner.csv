@@ -1,0 +1,17 @@
+block,target,model,m,test_auc,ci_low,ci_high,examiner_rate_p10,examiner_rate_p90,n_examiners_50plus
+pre,y102,controls + art unit,20,0.6069,0.6026,0.6109,0.3741,0.7412,1300
+pre,y102,controls + claims,20,0.6145,0.6105,0.6187,0.3741,0.7412,1300
+pre,y102,controls + examiner,20,0.6616,0.6576,0.6653,0.3741,0.7412,1300
+pre,y102,controls + claims + examiner,20,0.6783,0.6742,0.6822,0.3741,0.7412,1300
+pre,y103,controls + art unit,5,0.673,0.6684,0.6781,0.4076,0.9371,1300
+pre,y103,controls + claims,5,0.6154,0.6103,0.6204,0.4076,0.9371,1300
+pre,y103,controls + examiner,5,0.761,0.7565,0.7654,0.4076,0.9371,1300
+pre,y103,controls + claims + examiner,5,0.766,0.7619,0.7703,0.4076,0.9371,1300
+post,y102,controls + art unit,5,0.6323,0.6279,0.6366,0.2265,0.696,1334
+post,y102,controls + claims,5,0.637,0.6326,0.6411,0.2265,0.696,1334
+post,y102,controls + examiner,5,0.6975,0.6933,0.7017,0.2265,0.696,1334
+post,y102,controls + claims + examiner,5,0.7175,0.7131,0.7218,0.2265,0.696,1334
+post,y103,controls + art unit,5,0.6795,0.6743,0.6846,0.4788,0.9516,1334
+post,y103,controls + claims,5,0.6161,0.6111,0.6212,0.4788,0.9516,1334
+post,y103,controls + examiner,5,0.764,0.7597,0.7682,0.4788,0.9516,1334
+post,y103,controls + claims + examiner,5,0.7701,0.7655,0.774,0.4788,0.9516,1334
