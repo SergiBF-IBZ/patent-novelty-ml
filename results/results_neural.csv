@@ -1,0 +1,13 @@
+block,target,model,test_auc,ci_low,ci_high
+pre,y102,logistic regression,0.6785,0.6746,0.6823
+pre,y102,"neural network (64,)",0.6963,0.6926,0.7003
+pre,y103,logistic regression,0.7663,0.7622,0.7703
+pre,y103,"neural network (64,)",0.7704,0.7662,0.7745
+pre,y102,four-outcome softmax,0.6758,0.6717,0.68
+pre,y103,four-outcome softmax,0.7654,0.7613,0.7697
+post,y102,logistic regression,0.7183,0.7145,0.7226
+post,y102,"neural network (64,)",0.7284,0.7241,0.7323
+post,y103,logistic regression,0.7696,0.7654,0.7741
+post,y103,"neural network (64,)",0.7773,0.7731,0.7815
+post,y102,four-outcome softmax,0.7151,0.711,0.7193
+post,y103,four-outcome softmax,0.7713,0.7665,0.7757
