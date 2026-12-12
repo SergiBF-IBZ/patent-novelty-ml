@@ -16,6 +16,12 @@ Run `python src/build_text_vectors.py --method tfidf` from the repo root to buil
 
 For a direct text baseline, run `python src/evaluate_text_vectors.py` after building the TF-IDF vectors. Compare sparse TF-IDF and its SVD projection using the same class-balanced logistic regression with fixed `C=1` on both normalized representations. Use the official AIA splits, exclude parse-flagged letters, refit on train and validation, and use the team's bootstrap procedure for test AUC intervals. Issue #9 uses separate novelty features from earlier-document similarity.
 
+## Closest-document and crowding scores
+
+Build `tfidf_svd_distance.parquet` with `python src/build_similarity_features.py`. Score the labeled applications against the full text pool with exact cosine search, using the corresponding AIA block's SVD vectors. Candidates come from the same field, were filed strictly before the query, and fall within 15 years of its filing date. The available pool begins in 2004. Use the highest score for `max_sim` and the mean of the ten highest for `top10_sim`. Fewer than ten eligible documents leave the latter missing.
+
+Run `python src/evaluate.py --features claims_basic tfidf_svd_distance --ablate tfidf_svd_distance` to compare the scores individually and together on the shared splits. [Issue #9](https://github.com/SergiBF-IBZ/patent-novelty-ml/issues/9)
+
 ## Two legal blocks and the splits
 
 The America Invents Act changed what counts as prior art for applications filed from 16 March 2013, so we analyse two blocks separately. Pre-AIA (filed 2008 to 15 March 2013): train 2008–2010, validation 2011, test 2012 to 15 March 2013. Post-AIA (filed 16 March 2013 to 2016): train to 2014, validation 2015, test 2016. Hyperparameters are tuned by cross-validation inside the training years with folds grouped by filing year; the validation year is used to choose between models; the final model is refit on training and validation years and tested once. [Issue #2](https://github.com/SergiBF-IBZ/patent-novelty-ml/issues/2)

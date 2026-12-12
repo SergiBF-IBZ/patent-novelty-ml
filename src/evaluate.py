@@ -23,6 +23,7 @@ Usage (from the repo root):
   python src/evaluate.py                                # controls only
   python src/evaluate.py --features claims_basic       # + Jules's claim features
   python src/evaluate.py --features claims_basic --claims-only
+  python src/evaluate.py --features claims_basic tfidf_svd_distance --ablate tfidf_svd_distance
   python src/evaluate.py --features claims_basic familiarity --all-rows
 Output: results/results_<tag>.csv and a printed table.
 """
@@ -138,10 +139,20 @@ def tune_macro_f1_threshold(y, scores):
     return thresholds[best], scores_by_threshold[best]
 
 
-def evaluate(apps, groups, *, claims_only=False):
+def evaluate(apps, groups, *, claims_only=False, ablate=None):
     ladder = [("majority", None, False), ("controls", [], True)]
     for name, cols in groups.items():
-        ladder.append((f"controls + {name}", cols, True))
+        if name != ablate:
+            ladder.append((f"controls + {name}", cols, True))
+    if ablate is not None:
+        base = {name: cols for name, cols in groups.items() if name != ablate}
+        base_name = " + ".join(["controls", *base])
+        base_cols = sum(base.values(), [])
+        for column in groups[ablate]:
+            score_name = column.removeprefix(f"{ablate}__")
+            ladder.append((f"{base_name} + {score_name}", base_cols + [column], True))
+        if len(groups) == 1:
+            ladder.append((f"controls + {ablate}", groups[ablate], True))
     if len(groups) > 1:
         ladder.append(("controls + all features", sum(groups.values(), []), True))
     if claims_only:
@@ -189,20 +200,24 @@ def evaluate(apps, groups, *, claims_only=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--features", nargs="*", default=[], help="feature file names in data/features/")
+    parser.add_argument("--ablate", help="add each column from this feature file separately to the other features")
     parser.add_argument("--claims-only", action="store_true", help="also fit claims_basic without controls")
     parser.add_argument("--all-rows", action="store_true", help="keep letters with a parsing flag (robustness)")
     parser.add_argument("--tag", default=None, help="name for the results file")
     args = parser.parse_args()
     if args.claims_only and "claims_basic" not in args.features:
         parser.error("--claims-only requires --features claims_basic")
+    if args.ablate is not None and args.ablate not in args.features:
+        parser.error("--ablate must name a file included in --features")
 
     apps, groups = load_table(args.features, args.all_rows)
     print(f"Applications used: {len(apps):,}" + (" (flagged letters included)" if args.all_rows else
                                                    " (flagged letters excluded)"))
-    results = evaluate(apps, groups, claims_only=args.claims_only)
+    results = evaluate(apps, groups, claims_only=args.claims_only, ablate=args.ablate)
 
     RESULTS.mkdir(exist_ok=True)
     tag = args.tag or ("_".join(["controls"] + args.features)
+                       + ("_ablation" if args.ablate else "")
                        + ("_claims_only" if args.claims_only else "")
                        + ("_allrows" if args.all_rows else ""))
     out = RESULTS / f"results_{tag}.csv"
