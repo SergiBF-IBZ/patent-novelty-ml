@@ -22,6 +22,8 @@ Build `tfidf_svd_distance.parquet` with `python src/build_similarity_features.py
 
 Run `python src/evaluate.py --features claims_basic tfidf_svd_distance --ablate tfidf_svd_distance` to compare the scores individually and together on the shared splits. [Issue #9](https://github.com/SergiBF-IBZ/patent-novelty-ml/issues/9)
 
+For the boosted-tree check, run `python src/evaluate_boosted_trees.py --tune`. Select tree complexity and boosting rounds by validation AUC for each block and target with controls + claims. Use those settings for every similarity feature combination, refit on train and validation, and report the paired bootstrap interval for the test AUC difference on the same applications.
+
 ## Two legal blocks and the splits
 
 The America Invents Act changed what counts as prior art for applications filed from 16 March 2013, so we analyse two blocks separately. Pre-AIA (filed 2008 to 15 March 2013): train 2008–2010, validation 2011, test 2012 to 15 March 2013. Post-AIA (filed 16 March 2013 to 2016): train to 2014, validation 2015, test 2016. Hyperparameters are tuned by cross-validation inside the training years with folds grouped by filing year; the validation year is used to choose between models; the final model is refit on training and validation years and tested once. [Issue #2](https://github.com/SergiBF-IBZ/patent-novelty-ml/issues/2)
