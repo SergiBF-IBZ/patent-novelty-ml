@@ -1,10 +1,67 @@
-# Download the basic patent training data
+# Get the patent training data locally
 
 Use the **2017 USPTO Office Action Research Dataset** for §102 and §103 labels and the **Harvard USPTO Patent Dataset (HUPD)** for application metadata and text as filed. These sources support the project's pre-AIA baseline. The USPTO release covers office actions *mailed* from 2008 to mid-2017, while HUPD's annual archives are organized by application *filing* year. [USPTO release](https://www.uspto.gov/ip-policy/economic-research/research-datasets/office-action-research-dataset-patents) · [HUPD dataset card](https://huggingface.co/datasets/HUPD/hupd)
 
 ## Start with the team drive
 
-Use a pre-AIA export of the shared `data/processed/applications.parquet` table and copy the annual text files `data/text/text_2006.parquet` through `data/text/text_2013.parquet` into the matching paths in your checkout. If the drive only has the combined applications table, ask Sergi for a pre-AIA export to keep the download within this scope. The text years 2006–2007 supply earlier documents for text comparisons. Keep all dataset files under the Git-ignored `data/` directory. [Team data handoff](https://github.com/SergiBF-IBZ/patent-novelty-ml/issues/3) · [Application table and splits](https://github.com/SergiBF-IBZ/patent-novelty-ml/issues/2)
+Download these files from the team's `patent-novelty-data` SharePoint folder into the same paths in your checkout. Keep dataset files under the Git-ignored `data/` directory. Keep the original archives intact and regenerate cleaned tables with the scripts below. [Team data handoff](https://github.com/SergiBF-IBZ/patent-novelty-ml/issues/3)
+
+| Local path | Used for |
+|---|---|
+| `data/raw/office_actions.csv.zip` | Pre-AIA labels and the source audit. Keep it zipped. |
+| `data/raw/hupd_metadata_2022-02-22.feather` | Filing dates, technology fields, controls, and the denominator for label coverage. |
+| `data/text/text_2006.parquet` through `text_2016.parquet` | Prepared HUPD text for the three project fields. For pre-AIA claim features alone, the 2008–2013 files are enough. |
+| `data/processed/labels_post_aia.parquet` | Official post-AIA labels, once shared. Required to build and audit the official combined table. |
+
+If the cleaned applications table and `claims_basic.parquet` are already shared, copy them into `data/processed/` and `data/features/` respectively and go straight to the join example below.
+
+### Build the cleaned tables
+
+From the repository root, with Python 3.10 or newer:
+
+```sh
+python -m pip install pandas pyarrow
+python src/build_pre_aia_applications.py
+python src/build_claim_features.py
+```
+
+The commands create `data/processed/applications_pre_aia.parquet` and `data/features/claims_basic.parquet`. Add one of the following modes to build a combined table:
+
+```sh
+# Exploratory combined table from the office-action archive
+python src/build_pre_aia_applications.py --provisional-post
+
+# Official combined table once the API labels are available
+python src/build_pre_aia_applications.py --api-labels data/processed/labels_post_aia.parquet
+```
+
+The first mode writes `data/processed/applications_pooled_provisional.parquet`. Its 2016 examples come from filings with a qualifying action in the archive, which stops on 11 July 2017. The second mode writes the team schema to `data/processed/applications.parquet`. [Shared applications table](https://github.com/SergiBF-IBZ/patent-novelty-ml/issues/2) · [Post-AIA labels](https://github.com/SergiBF-IBZ/patent-novelty-ml/issues/1)
+
+### Reuse the tables in a model
+
+Each applications table contains one row per labeled filing, with the eight-digit string `application_number`, label columns `y102` and `y103`, and split columns `block` and `split`. Join any feature table on `application_number`. For the claims-only training input:
+
+```python
+import pandas as pd
+
+apps = pd.read_parquet("data/processed/applications_pre_aia.parquet")
+claims = pd.read_parquet("data/features/claims_basic.parquet")
+rows = apps.merge(claims, on="application_number", how="left", validate="one_to_one")
+train = rows.loc[rows["split"].eq("train") & ~rows["parse_flag"].astype(bool)]
+x_train = train[["n_claims", "claim_1_words", "total_claim_words"]]
+y_train = train[["y102", "y103"]]
+```
+
+Keep parsing warnings in the table. The baseline filters them for its main fit. Preserve the supplied splits and fit preprocessing on training rows. Applications with no valid first action have unknown labels and stay out of the labeled table.
+
+### Reproduce the label audit
+
+Open [02_data_quality.ipynb](../notebooks/02_data_quality.ipynb) and run all cells. It chooses the official combined table if present, then the provisional combined table, then the pre-AIA table. It reconstructs the eligible cohort and observed actions from the source files, checks the prepared labels, and compares coverage and warning exclusions across fields and splits. It also reruns a deterministic sample of first-action checks against the raw USPTO archive. To execute it from the repository root:
+
+```sh
+python -m pip install nbconvert ipykernel
+jupyter nbconvert --to notebook --execute --inplace notebooks/02_data_quality.ipynb
+```
 
 ## Download the raw files if you need to rebuild
 
@@ -24,7 +81,7 @@ unzip -t data/raw/office_actions.csv.zip
 
 ### 2. HUPD application metadata
 
-Save the metadata as `data/raw/hupd_metadata_2022-02-22.feather`. The upstream file is about 988 MB and bundles all years, including 2018 metadata. If you want to avoid transferring even those metadata rows, use the team-drive pre-AIA application table above. For a raw rebuild with the bundled file, select only the pre-AIA filing dates when constructing the baseline table. [HUPD metadata file listing](https://huggingface.co/datasets/HUPD/hupd/tree/main)
+Save the metadata as `data/raw/hupd_metadata_2022-02-22.feather`. The upstream file is about 988 MB and bundles all years, including 2018 metadata. The table builders filter filings to the selected project cohort. [HUPD metadata file listing](https://huggingface.co/datasets/HUPD/hupd/tree/main)
 
 ```sh
 curl --fail --location --retry 3 \
@@ -44,10 +101,20 @@ for year in 2006 2007 2008 2009 2010 2011 2012 2013; do
 done
 ```
 
-Check one archive using the repository's extractor. This command reads a sample from the archive without writing an output file. For full extraction, the script also needs `data/target_apps.csv`, with an `application_number` column listing the target applications and earlier comparison documents to keep. The extractor writes `data/text/text_<year>.parquet` with the application number, title, abstract, and claims. [Text extractor](../src/extract_text.py)
+For a pre-AIA training rebuild without the team's text Parquets, generate `data/target_apps.csv` from HUPD metadata, then extract 2008–2013. Use `include_post=True` and add the 2014–2016 archives to rebuild text for the combined training table. The shared 2006–2007 files are useful for earlier-document comparisons. [Text extractor](../src/extract_text.py)
 
 ```sh
-python src/extract_text.py 2013 --peek
+python - <<'PY'
+from pathlib import Path
+from src.build_pre_aia_applications import load_metadata
+
+load_metadata(Path("data/raw"))[["application_number"]].to_csv(
+    "data/target_apps.csv", index=False
+)
+PY
+for year in 2008 2009 2010 2011 2012 2013; do
+  python src/extract_text.py "$year" || break
+done
 ```
 
 ## Download the raw files for classic measures
@@ -83,8 +150,13 @@ Save the file as `data/raw/g_application.tsv.zip`. Note that some older records 
 python3 -c "import zipfile, pandas as pd; z=zipfile.ZipFile('data/raw/g_application.tsv.zip'); print(pd.read_csv(z.open(z.namelist()[0]), sep='\t', nrows=3))"
 ```
 
-## Baseline training inputs
+## Labels and filing splits
 
-The model reads the prepared application table for labels and splits. When rebuilding it, join the USPTO `app_id` to HUPD's `application_number` as an eight-digit string. Use the first `CTNF` office action per application to derive the two labels. The agreed pre-AIA split is training on 2008–2010 filings, validation on 2011 filings, and testing on 2012 filings plus filings from 1 January through 15 March 2013. Treat applications without an observed qualifying action as missing labels. [Application table and splits](https://github.com/SergiBF-IBZ/patent-novelty-ml/issues/2) · [USPTO column definitions](https://www.uspto.gov/sites/default/files/documents/Variable%20tables_v20171120.pdf)
+| Cohort | Train | Validation | Test | Label source |
+|---|---|---|---|---|
+| Pre-AIA | 2008–2010 | 2011 | 2012 through 15 March 2013 | Office Action Research Dataset |
+| Post-AIA | 16 March 2013 through 2014 | 2015 | 2016 | USPTO API |
 
-The full post-AIA evaluation uses a separate label source. The citation file and PatentsView class history are inputs for later feature work. [Post-AIA labels](https://github.com/SergiBF-IBZ/patent-novelty-ml/issues/1) · [Citations and class history](https://github.com/SergiBF-IBZ/patent-novelty-ml/issues/4)
+Use the earliest non-final office action (`CTNF`) for each application. Join the USPTO `app_id` to the HUPD `application_number` as an eight-digit string. For API labels, count §102 and §103 only when the API categorizes them as actual rejections. Use the anonymized `examiner_id` if a model requires examiner information. [Application table and splits](https://github.com/SergiBF-IBZ/patent-novelty-ml/issues/2) · [Post-AIA labels](https://github.com/SergiBF-IBZ/patent-novelty-ml/issues/1) · [USPTO column definitions](https://www.uspto.gov/sites/default/files/documents/Variable%20tables_v20171120.pdf)
+
+Use examiner citations only for training-period analyses such as choosing the lookback window. Estimate text similarity using documents filed strictly before the application being scored. Keep the label and feature tables separate and document modeling choices in [docs/decisions.md](decisions.md). [Citation age](https://github.com/SergiBF-IBZ/patent-novelty-ml/issues/6) · [Text similarity measures](https://github.com/SergiBF-IBZ/patent-novelty-ml/issues/9)
