@@ -47,3 +47,19 @@ Examiner strictness is each examiner's rejection rate, shrunk toward the art-uni
 ## Stability over time and across the law change
 
 Three checks (issue #15). Cross-regime: a controls + claims model trained before the 2013 law change scores within 0.01 AUC of the post-AIA model on 2016 filings, so the link between claim breadth and rejections did not change with the law. With examiner strictness the pre-AIA model loses 0.06–0.07 AUC; its examiner rates are five years old, and new examiners have no history, so this mostly reflects examiner turnover and drift rather than the law itself. Walk-forward (train on all earlier years of the block, predict the next): the claims models are stable at 0.61–0.64, the examiner models improve as more history accumulates, and §103 with the examiner stays at 0.75–0.78 every year. The pre-AIA 2013 point covers only 1 January to 15 March 2013. Robustness: including letters with parsing flags changes test AUC by at most 0.007. [Issue #15](https://github.com/SergiBF-IBZ/patent-novelty-ml/issues/15) · [Figure](../results/walk_forward.png)
+
+## Neural network and joint view of §102 / §103 (#16)
+
+- Inputs are the same as the best logistic model: controls + claim features + examiner strictness (M = 5).
+- Multitask network (sklearn MLPClassifier, one network with two sigmoid outputs for y102 and y103).
+  Hidden layers and weight decay are hyperparameters, chosen on the validation year like C:
+  (16), (64), (32, 16) x weight decay 1e-4, 1e-2. All six scored within 0.001 on validation, so the
+  architecture hardly matters with this few inputs; (64) with 1e-2 was chosen in both blocks.
+- Result: the network beats logistic regression by +0.018 / +0.010 AUC for §102 (pre / post) and by
+  +0.004 / +0.007 for §103. Some interactions exist, but the linear model captures most of the signal,
+  so we keep logistic regression as the main, interpretable model.
+- Four-outcome softmax (neither / only 102 / only 103 / both) gives the same AUC as separate models:
+  modelling the grounds jointly does not help prediction.
+- Co-occurrence (train + validation years): in G06F and H01L, §103 is less likely when §102 is raised
+  (G06F pre: 0.63 vs 0.86), and both together occur less often than under independence. The grounds
+  act partly as alternatives. In A61K they are close to independent. Correlation only, first action only.
