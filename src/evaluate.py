@@ -5,9 +5,9 @@ Every model in the project goes through this script, so all results are comparab
 For each block (pre / post AIA) and each target (y102, y103):
   1. Tune the regularisation strength C of a logistic regression by cross-validation
      inside the training years, one fold per filing year (no fold mixes years).      [Lecture 4a]
-  2. Report the AUC on the validation year (used to choose between models).          [Lecture 10a]
+  2. Report validation AUC and choose a decision threshold for macro F1 on validation.
   3. Refit on training + validation years and score the test year once,
-     with a 95% bootstrap confidence interval for the test AUC.
+     with test macro F1 at the validation threshold and a 95% bootstrap interval for test AUC.
 
 Ladder of models (each row adds information to the one before):
   majority                 always predicts the training base rate (AUC = 0.5)
@@ -32,7 +32,7 @@ import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import roc_auc_score
+from sklearn.metrics import f1_score, roc_auc_score
 from sklearn.model_selection import LeaveOneGroupOut
 from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
@@ -107,6 +107,32 @@ def bootstrap_auc(y, p, rng):
     return np.percentile(aucs, [2.5, 97.5])
 
 
+def macro_f1(y, prediction):
+    return f1_score(y, prediction, labels=[0, 1], average="macro", zero_division=0)
+
+
+def tune_macro_f1_threshold(y, scores):
+    """Choose a threshold on validation scores, breaking ties towards 0.50."""
+    y = np.asarray(y)
+    scores = np.asarray(scores)
+    thresholds = np.arange(101) / 100
+    positive = np.sort(scores[y == 1])
+    negative = np.sort(scores[y == 0])
+    fn = np.searchsorted(positive, thresholds)
+    tn = np.searchsorted(negative, thresholds)
+    tp, fp = len(positive) - fn, len(negative) - tn
+    positive_denominator = 2 * tp + fp + fn
+    negative_denominator = 2 * tn + fp + fn
+    positive_f1 = np.divide(2 * tp, positive_denominator, out=np.zeros_like(thresholds),
+                            where=positive_denominator > 0)
+    negative_f1 = np.divide(2 * tn, negative_denominator, out=np.zeros_like(thresholds),
+                            where=negative_denominator > 0)
+    scores_by_threshold = (positive_f1 + negative_f1) / 2
+    tied = np.flatnonzero(scores_by_threshold == scores_by_threshold.max())
+    best = tied[np.argmin(np.abs(thresholds[tied] - 0.50))]
+    return thresholds[best], scores_by_threshold[best]
+
+
 def evaluate(apps, groups):
     ladder = [("majority", None), ("controls", [])]
     for name, cols in groups.items():
@@ -126,20 +152,29 @@ def evaluate(apps, groups):
                        "n_train": len(train), "n_val": len(val), "n_test": len(test),
                        "test_base_rate": test[target].mean()}
                 if numeric_cols is None:   # majority class: a constant score has AUC 0.5
-                    row.update(C=np.nan, cv_auc=0.5, val_auc=0.5, test_auc=0.5, ci_low=0.5, ci_high=0.5)
+                    majority = int(train[target].mean() >= 0.5)
+                    row.update(C=np.nan, cv_auc=0.5, val_auc=0.5, test_auc=0.5, ci_low=0.5, ci_high=0.5,
+                               macro_f1_threshold=np.nan,
+                               val_macro_f1=macro_f1(val[target], np.full(len(val), majority)),
+                               test_macro_f1=macro_f1(test[target], np.full(len(test), majority)))
                 else:
                     cols = CATEGORICAL + BINARY + numeric_cols
                     C, cv_auc = tune_C(train, train[target], numeric_cols)
                     m = make_model(numeric_cols, C).fit(train[cols], train[target])
-                    val_auc = roc_auc_score(val[target], m.predict_proba(val[cols])[:, 1])
+                    val_scores = m.predict_proba(val[cols])[:, 1]
+                    val_auc = roc_auc_score(val[target], val_scores)
+                    threshold, val_macro_f1 = tune_macro_f1_threshold(val[target], val_scores)
                     final = make_model(numeric_cols, C).fit(trainval[cols], trainval[target])
                     p = final.predict_proba(test[cols])[:, 1]
                     lo, hi = bootstrap_auc(test[target], p, rng)
                     row.update(C=C, cv_auc=cv_auc, val_auc=val_auc,
-                               test_auc=roc_auc_score(test[target], p), ci_low=lo, ci_high=hi)
+                               test_auc=roc_auc_score(test[target], p), ci_low=lo, ci_high=hi,
+                               macro_f1_threshold=threshold, val_macro_f1=val_macro_f1,
+                               test_macro_f1=macro_f1(test[target], p >= threshold))
                 rows.append(row)
                 print(f"{block:4s} {target}  {model_name:28s} test AUC {row['test_auc']:.3f} "
-                      f"[{row['ci_low']:.3f}, {row['ci_high']:.3f}]  val {row['val_auc']:.3f}")
+                      f"[{row['ci_low']:.3f}, {row['ci_high']:.3f}]  val AUC {row['val_auc']:.3f}  "
+                      f"test macro F1 {row['test_macro_f1']:.3f}")
     return pd.DataFrame(rows)
 
 
