@@ -1,5 +1,7 @@
 # Get the patent training data locally
 
+For the frozen text vectors and their training commands, see the [PatentSBERTa guide](patentsberta.md).
+
 Use the **2017 USPTO Office Action Research Dataset** for §102 and §103 labels and the **Harvard USPTO Patent Dataset (HUPD)** for application metadata and text as filed. These sources support the project's pre-AIA baseline. The USPTO release covers office actions *mailed* from 2008 to mid-2017, while HUPD's annual archives are organized by application *filing* year. [USPTO release](https://www.uspto.gov/ip-policy/economic-research/research-datasets/office-action-research-dataset-patents) · [HUPD dataset card](https://huggingface.co/datasets/HUPD/hupd)
 
 ## Start with the team drive

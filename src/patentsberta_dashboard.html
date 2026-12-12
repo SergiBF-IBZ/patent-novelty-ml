@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PatentSBERTa training</title>
+<style>
+  :root{color-scheme:dark;font:16px system-ui,sans-serif;background:#101724;color:#ecf3fc;--muted:#aebed3;--line:#35465e;--green:#8ce6c3}
+  body{margin:0;padding:clamp(1rem,5vw,3.5rem)}main{max-width:68rem;margin:auto}
+  h1{font-size:clamp(2rem,5vw,3.3rem);letter-spacing:-.045em;margin:0}
+  h2{font-size:1.1rem;margin:0}.muted{color:var(--muted);overflow-wrap:anywhere}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.8rem;margin:1.5rem 0}
+  .card,.results{padding:1.1rem;background:#192638;border:1px solid var(--line);border-radius:1rem}
+  .status{color:var(--green);font-weight:650;margin:.5rem 0}.failed{color:#ffb4b4}
+  progress{width:100%;accent-color:var(--green);margin:.5rem 0}
+  small{display:block;line-height:1.5}.table{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums;margin-top:.6rem}
+  td,th{padding:.6rem .45rem;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}
+  th{color:var(--muted)}tbody tr:last-child td{border:0}
+</style>
+</head>
+<body>
+<main>
+  <h1>PatentSBERTa training</h1>
+  <p id="run" class="muted"></p>
+  <section id="stages" class="grid" aria-label="Stage progress"></section>
+  <section id="results" class="results" hidden>
+    <h2>Held-out test scores</h2>
+    <div class="table"><table>
+      <thead><tr><th scope="col">Model</th><th scope="col">Cohort</th><th scope="col">Target</th>
+      <th scope="col">Features</th><th scope="col">ROC-AUC · 95% CI</th><th scope="col">Macro F1</th></tr></thead>
+      <tbody id="scores"></tbody>
+    </table></div>
+  </section>
+  <p id="connection" class="muted" role="status">Connecting…</p>
+</main>
+<script>
+const byId=id=>document.getElementById(id);
+function element(tag,label,classes){
+  const item=document.createElement(tag);
+  if(label)item.textContent=label;
+  if(classes)item.className=classes;
+  return item;
+}
+const features={embeddings:'Embeddings',controls_claims:'Controls + claims',
+                controls_claims_embeddings:'Controls + claims + embeddings'};
+const number=value=>Number(value).toFixed(3);
+const count=new Intl.NumberFormat();
+function showStage(stage){
+  const card=element('article',null,'card');
+  card.append(element('h2',stage.name),element('p',stage.phase,stage.phase==='Failed'?'status failed':'status'));
+  if(stage.total){
+    const progress=element('progress');
+    progress.max=stage.total;
+    progress.value=stage.done;
+    progress.setAttribute('aria-label',stage.name+' completed '+stage.units);
+    card.append(progress,element('small',count.format(stage.done)+' / '+count.format(stage.total)+' '+stage.units,'muted'));
+  }
+  card.append(element('small',stage.detail,'muted'));
+  return card;
+}
+function showScore(name,score){
+  const row=element('tr');
+  const ci=number(score.test_auc)+' · '+number(score.ci_low)+'–'+number(score.ci_high);
+  const values=[name,score.block==='pre'?'Pre-AIA':'Post-AIA',
+                score.target==='y102'?'§102':'§103',features[score.features],ci,number(score.test_macro_f1)];
+  row.append(...values.map(value=>element('td',value)));
+  return row;
+}
+async function refresh(){
+  try{
+    const response=await fetch('/status',{cache:'no-store'});
+    if(!response.ok)throw new Error(response.status);
+    const state=await response.json();
+    byId('run').textContent=state.run;
+    byId('stages').replaceChildren(...state.stages.map(showStage));
+    const rows=state.stages.flatMap(stage=>stage.scores.map(score=>showScore(stage.name,score)));
+    byId('scores').replaceChildren(...rows);
+    byId('results').hidden=!rows.length;
+    byId('connection').textContent='Updated '+new Date().toLocaleTimeString();
+  }catch(error){byId('connection').textContent='Dashboard disconnected. Reconnecting…';}
+  setTimeout(refresh,2000);
+}
+refresh();
+</script>
+</body>
+</html>
