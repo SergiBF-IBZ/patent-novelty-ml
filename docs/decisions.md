@@ -8,6 +8,12 @@ Use only references named in each training application's first non-final office 
 
 The current 2006 text cutoff retains at most **36.46%** of dated pre-AIA references and **72.03%** of dated post-AIA references by filing date alone. Starting in 2004 would raise these upper bounds to **59.90%** and **83.98%**. A comparison pool that meets the target needs older text, such as USPTO grant text with filing dates joined from PatentsView. With the current corpus, issue #9 can report results for the available portion of the 15-year window and show pool size by filing year. [Issue #9](https://github.com/SergiBF-IBZ/patent-novelty-ml/issues/9)
 
+## Text representations
+
+Use the title and abstract for both encoders so the comparison uses the same text. Fit TF-IDF vocabulary and weights and the 256-component truncated SVD separately on each AIA block's labeled training filings. Then transform the full 2004–2016 text corpus in each block's vector space. TF-IDF uses up to 50,000 terms and is saved as a sparse `.npz` to avoid writing mostly zeros. SVD and PatentSBERTa use dense `.npy` arrays. Each array has a companion ID Parquet in the same row order.
+
+Run `python src/build_text_vectors.py --method tfidf` from the repo root to build both TF-IDF versions. For the neural pilot, use `python src/build_text_vectors.py --method patentsberta --limit 1000` in an environment with PyTorch 2.6 or later and Transformers 5.3. The frozen checkpoint produces 768-dimensional vectors using the CLS token and a 256-token input cap. It may have seen patents from our test years during its original training, so report the TF-IDF and PatentSBERTa results separately. [Issue #7](https://github.com/SergiBF-IBZ/patent-novelty-ml/issues/7) · [PatentSBERTa model card](https://huggingface.co/AI-Growth-Lab/PatentSBERTa)
+
 ## Two legal blocks and the splits
 
 The America Invents Act changed what counts as prior art for applications filed from 16 March 2013, so we analyse two blocks separately. Pre-AIA (filed 2008 to 15 March 2013): train 2008–2010, validation 2011, test 2012 to 15 March 2013. Post-AIA (filed 16 March 2013 to 2016): train to 2014, validation 2015, test 2016. Hyperparameters are tuned by cross-validation inside the training years with folds grouped by filing year; the validation year is used to choose between models; the final model is refit on training and validation years and tested once. [Issue #2](https://github.com/SergiBF-IBZ/patent-novelty-ml/issues/2)
