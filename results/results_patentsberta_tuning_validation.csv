@@ -1,0 +1,9 @@
+block,candidate,epochs,validation_mean_auc,validation_y102_auc,validation_y103_auc
+pre,original,3,0.6506,0.6344,0.6669
+pre,compact,5,0.6513,0.6354,0.6673
+pre,deeper,3,0.6514,0.6329,0.6699
+pre,stronger_regularization,9,0.6547,0.6393,0.67
+post,original,4,0.652,0.6474,0.6566
+post,compact,8,0.6514,0.6487,0.654
+post,deeper,2,0.6481,0.6465,0.6498
+post,stronger_regularization,7,0.6546,0.6507,0.6584
