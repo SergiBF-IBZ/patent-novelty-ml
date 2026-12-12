@@ -1,0 +1,5 @@
+block,target,features,n_train,n_val,n_test,test_base_rate,val_auc,test_auc,ci_low,ci_high,macro_f1_threshold,val_macro_f1,test_macro_f1,head,epochs,test_joint_macro_f1
+pre,y102,controls_claims_embeddings,121714,49222,66803,0.5134,0.637,0.6412,0.6373,0.6452,0.57,0.5981,0.5992,joint_softmax,5,0.3379
+pre,y103,controls_claims_embeddings,121714,49222,66803,0.755,0.6676,0.6608,0.6559,0.6654,0.67,0.6098,0.6006,joint_softmax,5,0.3379
+post,y102,controls_claims_embeddings,101743,59337,58522,0.4396,0.6473,0.6567,0.6526,0.6612,0.48,0.6075,0.6089,joint_softmax,6,0.3099
+post,y103,controls_claims_embeddings,101743,59337,58522,0.7355,0.6588,0.6612,0.6563,0.6661,0.69,0.6052,0.6115,joint_softmax,6,0.3099

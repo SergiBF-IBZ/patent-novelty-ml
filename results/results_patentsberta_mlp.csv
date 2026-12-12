@@ -1,0 +1,13 @@
+block,target,features,n_train,n_val,n_test,test_base_rate,val_auc,test_auc,ci_low,ci_high,macro_f1_threshold,val_macro_f1,test_macro_f1,head,epochs
+pre,y102,controls_claims,121714,49222,66803,0.5134,0.6229,0.6312,0.6273,0.6355,0.5,0.5861,0.5944,two_sigmoids,29
+pre,y103,controls_claims,121714,49222,66803,0.755,0.6265,0.6225,0.6171,0.6274,0.44,0.5858,0.5831,two_sigmoids,29
+pre,y102,embeddings,121714,49222,66803,0.5134,0.602,0.6013,0.5972,0.6054,0.51,0.5707,0.5703,two_sigmoids,3
+pre,y103,embeddings,121714,49222,66803,0.755,0.6459,0.6348,0.6298,0.6396,0.45,0.5927,0.5837,two_sigmoids,3
+pre,y102,controls_claims_embeddings,121714,49222,66803,0.5134,0.6344,0.6395,0.6355,0.6435,0.51,0.5948,0.6015,two_sigmoids,3
+pre,y103,controls_claims_embeddings,121714,49222,66803,0.755,0.6669,0.6576,0.6527,0.6621,0.44,0.6098,0.6,two_sigmoids,3
+post,y102,controls_claims,101743,59337,58522,0.4396,0.6398,0.6462,0.642,0.6505,0.49,0.6006,0.6013,two_sigmoids,29
+post,y103,controls_claims,101743,59337,58522,0.7355,0.6227,0.6255,0.6203,0.6309,0.44,0.585,0.587,two_sigmoids,29
+post,y102,embeddings,101743,59337,58522,0.4396,0.6,0.6123,0.6079,0.6168,0.5,0.569,0.5794,two_sigmoids,6
+post,y103,embeddings,101743,59337,58522,0.7355,0.6244,0.6199,0.6145,0.625,0.44,0.5799,0.5688,two_sigmoids,6
+post,y102,controls_claims_embeddings,101743,59337,58522,0.4396,0.6474,0.6593,0.6553,0.6639,0.48,0.6067,0.607,two_sigmoids,4
+post,y103,controls_claims_embeddings,101743,59337,58522,0.7355,0.6566,0.6609,0.6559,0.6659,0.43,0.6005,0.6063,two_sigmoids,4
