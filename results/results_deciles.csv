@@ -1,0 +1,81 @@
+block,target,model,decile,rate
+pre,y102,controls + claims,1,0.3238
+pre,y102,controls + claims,2,0.4036
+pre,y102,controls + claims,3,0.4551
+pre,y102,controls + claims,4,0.4772
+pre,y102,controls + claims,5,0.4983
+pre,y102,controls + claims,6,0.5305
+pre,y102,controls + claims,7,0.5531
+pre,y102,controls + claims,8,0.5961
+pre,y102,controls + claims,9,0.626
+pre,y102,controls + claims,10,0.6698
+pre,y102,controls + claims + examiner,1,0.2185
+pre,y102,controls + claims + examiner,2,0.3418
+pre,y102,controls + claims + examiner,3,0.3979
+pre,y102,controls + claims + examiner,4,0.4705
+pre,y102,controls + claims + examiner,5,0.5086
+pre,y102,controls + claims + examiner,6,0.5464
+pre,y102,controls + claims + examiner,7,0.5874
+pre,y102,controls + claims + examiner,8,0.6275
+pre,y102,controls + claims + examiner,9,0.6698
+pre,y102,controls + claims + examiner,10,0.7652
+pre,y103,controls + claims,1,0.593
+pre,y103,controls + claims,2,0.666
+pre,y103,controls + claims,3,0.7073
+pre,y103,controls + claims,4,0.7422
+pre,y103,controls + claims,5,0.7761
+pre,y103,controls + claims,6,0.7787
+pre,y103,controls + claims,7,0.793
+pre,y103,controls + claims,8,0.7973
+pre,y103,controls + claims,9,0.8329
+pre,y103,controls + claims,10,0.8633
+pre,y103,controls + claims + examiner,1,0.3119
+pre,y103,controls + claims + examiner,2,0.5638
+pre,y103,controls + claims + examiner,3,0.6737
+pre,y103,controls + claims + examiner,4,0.7522
+pre,y103,controls + claims + examiner,5,0.7976
+pre,y103,controls + claims + examiner,6,0.8257
+pre,y103,controls + claims + examiner,7,0.8596
+pre,y103,controls + claims + examiner,8,0.8955
+pre,y103,controls + claims + examiner,9,0.919
+pre,y103,controls + claims + examiner,10,0.9509
+post,y102,controls + claims,1,0.23
+post,y102,controls + claims,2,0.3037
+post,y102,controls + claims,3,0.363
+post,y102,controls + claims,4,0.4
+post,y102,controls + claims,5,0.4305
+post,y102,controls + claims,6,0.4395
+post,y102,controls + claims,7,0.4897
+post,y102,controls + claims,8,0.5296
+post,y102,controls + claims,9,0.5668
+post,y102,controls + claims,10,0.6436
+post,y102,controls + claims + examiner,1,0.1285
+post,y102,controls + claims + examiner,2,0.211
+post,y102,controls + claims + examiner,3,0.292
+post,y102,controls + claims + examiner,4,0.3689
+post,y102,controls + claims + examiner,5,0.4211
+post,y102,controls + claims + examiner,6,0.4733
+post,y102,controls + claims + examiner,7,0.5279
+post,y102,controls + claims + examiner,8,0.5853
+post,y102,controls + claims + examiner,9,0.6415
+post,y102,controls + claims + examiner,10,0.7468
+post,y103,controls + claims,1,0.5611
+post,y103,controls + claims,2,0.6336
+post,y103,controls + claims,3,0.6767
+post,y103,controls + claims,4,0.7124
+post,y103,controls + claims,5,0.7579
+post,y103,controls + claims,6,0.782
+post,y103,controls + claims,7,0.7973
+post,y103,controls + claims,8,0.8129
+post,y103,controls + claims,9,0.8069
+post,y103,controls + claims,10,0.8141
+post,y103,controls + claims + examiner,1,0.299
+post,y103,controls + claims + examiner,2,0.5285
+post,y103,controls + claims + examiner,3,0.6355
+post,y103,controls + claims + examiner,4,0.7045
+post,y103,controls + claims + examiner,5,0.7686
+post,y103,controls + claims + examiner,6,0.8079
+post,y103,controls + claims + examiner,7,0.8513
+post,y103,controls + claims + examiner,8,0.8911
+post,y103,controls + claims + examiner,9,0.9137
+post,y103,controls + claims + examiner,10,0.9546
