@@ -44,12 +44,10 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"
-
-# Fleming (2001): "I set the time constant of knowledge loss at five years."
 DECAY_YEARS = 5.0
 DAYS_PER_YEAR = 365.25
 TAU_DAYS = DECAY_YEARS * DAYS_PER_YEAR
-EPOCH = np.datetime64("1976-01-01", "D")  # reference day; start of the pool
+STARTING_DATE = np.datetime64("1976-01-01", "D")  # reference day; start of the pool
 
 SUBCLASS_PATTERN = r"[A-H][0-9]{2}[A-Z]"
 
@@ -92,7 +90,6 @@ def load_patentsview_pool(raw: Path) -> pd.DataFrame:
     app["filing_date"] = pd.to_datetime(app["filing_date"], errors="coerce")
     app = app.dropna(subset=["filing_date"])
     app = app[app["filing_date"].dt.year.between(1976, 2016)]
-    # One filing date per patent, so each patent is one event per pair.
     app = app.sort_values("filing_date").drop_duplicates("patent_id")
 
     pool = ipc.merge(app, on="patent_id", how="inner")
@@ -104,7 +101,7 @@ def load_patentsview_pool(raw: Path) -> pd.DataFrame:
 def build_pair_history(pool: pd.DataFrame) -> dict:
     """Return {(sub_a, sub_b): (days, cum_weight)}.
 
-    days       : sorted int32 array of filing days (since EPOCH), one entry per
+    days       : sorted int32 array of filing days (since STARTING_DATE), one entry per
                  prior patent carrying both subclasses (one event per patent).
     cum_weight : cumulative sum of exp(days / TAU_DAYS), aligned with days.
 
@@ -120,7 +117,7 @@ def build_pair_history(pool: pd.DataFrame) -> dict:
     # pool is unique on (patent_id, subclass) and patent_id has one filing date,
     # so (patent_id, sub_a, sub_b) is already unique: one event per patent per pair.
     pairs["day"] = (
-        pairs["filing_date"].values.astype("datetime64[D]") - EPOCH
+        pairs["filing_date"].values.astype("datetime64[D]") - STARTING_DATE
     ).astype(np.int32)
     pairs = pairs[["sub_a", "sub_b", "day"]].sort_values(["sub_a", "sub_b", "day"])
 
@@ -173,7 +170,7 @@ def score_application(subclasses: list[str], filing_date, pair_history: dict) ->
     if n < 2:
         return None, None, None, None, n
 
-    d = int((np.datetime64(filing_date, "D") - EPOCH).astype(np.int64))
+    d = int((np.datetime64(filing_date, "D") - STARTING_DATE).astype(np.int64))
     scale = math.exp(-d / TAU_DAYS)
 
     log_counts, log_decay = [], []
