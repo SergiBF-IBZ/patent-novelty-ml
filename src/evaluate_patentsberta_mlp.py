@@ -60,10 +60,11 @@ def probabilities(model, features, joint):
 
 
 def train_network(x_fit, y_fit, x_eval, y_eval, device, joint, fixed_epochs=None, *,
-                  widths=None, dropout=0.2, weight_decay=WEIGHT_DECAY, monitor_train=False):
-    torch.manual_seed(SEED)
+                  widths=None, dropout=0.2, weight_decay=WEIGHT_DECAY, monitor_train=False,
+                  learning_rate=LR, seed=SEED):
+    torch.manual_seed(seed)
     model = create_network(x_fit.shape[1], joint, widths, dropout).to(device)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=LR, weight_decay=weight_decay)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate, weight_decay=weight_decay)
     x = torch.as_tensor(x_fit, device=device)
     y = torch.as_tensor(y_fit, dtype=torch.float32, device=device)
     x_holdout = torch.as_tensor(x_eval, device=device)

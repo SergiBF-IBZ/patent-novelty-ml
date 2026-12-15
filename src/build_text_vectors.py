@@ -99,7 +99,8 @@ def build_tfidf(data: Path, corpus: pd.DataFrame, output: Path, components: int)
 
 
 def build_patentsberta(
-    corpus: pd.DataFrame, output: Path, device_name: str, batch_size: int
+    corpus: pd.DataFrame, output: Path, device_name: str, batch_size: int,
+    model_dir: Path | None = None, id_columns: list[str] | None = None,
 ) -> None:
     import torch
     from transformers import AutoModel, AutoTokenizer
@@ -110,12 +111,15 @@ def build_patentsberta(
         )
     device = torch.device(device_name)
     dtype = torch.float16 if device.type != "cpu" else torch.float32
-    tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=REVISION)
-    model = AutoModel.from_pretrained(MODEL, revision=REVISION, dtype=dtype).to(device).eval()
+    model_source = str(model_dir) if model_dir else MODEL
+    model_options = {"local_files_only": True} if model_dir else {"revision": REVISION}
+    tokenizer = AutoTokenizer.from_pretrained(model_source, **model_options)
+    model = AutoModel.from_pretrained(model_source, dtype=dtype, **model_options).to(device).eval()
     shape = (len(corpus), model.config.hidden_size)
     partial = output / "patentsberta_partial.npy"
     checkpoint = output / "checkpoint.json"
-    corpus_hashes = pd.util.hash_pandas_object(corpus[[*ID_COLUMNS, "text"]], index=False)
+    id_columns = ID_COLUMNS if id_columns is None else id_columns
+    corpus_hashes = pd.util.hash_pandas_object(corpus[[*id_columns, "text"]], index=False)
     corpus_hash = hashlib.sha256(corpus_hashes.to_numpy().tobytes()).hexdigest()
     identity = {"revision": REVISION, "corpus": corpus_hash, "dtype": str(dtype)}
     start_row = 0
@@ -154,7 +158,7 @@ def build_patentsberta(
                 staged.replace(checkpoint)
                 print(f"Encoded {completed:,} / {len(corpus):,}", flush=True)
                 last_checkpoint = now
-    save_ids(corpus, output, "patentsberta")
+    corpus[id_columns].to_parquet(output / "patentsberta_ids.parquet", index=False)
     elapsed = perf_counter() - started
     print(f"PatentSBERTa on {device}: {shape} in {elapsed:.1f}s "
           f"({(len(corpus) - start_row) / elapsed:.1f} texts/s)", flush=True)
