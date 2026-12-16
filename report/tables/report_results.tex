@@ -1,0 +1,30 @@
+\begin{table*}[t]
+\centering\small
+\caption{Test ROC-AUC by information setting. Literature-measure cells are intentionally blank pending the shared evaluation. Each literature row includes controls; only the combined row also adds claim statistics. Text models include controls and claim statistics. The ensemble test cohorts (66,720 / 58,382) are slightly smaller than the baseline cohorts (66,803 / 58,522), so cross-group differences are descriptive.}
+\label{tab:report}
+\begin{tabular}{lcccc}
+\toprule
+Model & Pre-AIA \S102 & Pre-AIA \S103 & Post-AIA \S102 & Post-AIA \S103 \\
+\midrule
+\multicolumn{5}{l}{\textit{Basic predictors}} \\
+Constant score & 0.500 & 0.500 & 0.500 & 0.500 \\
+Controls & 0.568 & 0.599 & 0.589 & 0.594 \\
+Controls + claim statistics & 0.615 & 0.615 & 0.637 & 0.616 \\
+\midrule
+\multicolumn{5}{l}{\textit{Literature measures with controls}} \\
+Familiarity & \pending & \pending & \pending & \pending \\
+Foster measures & \pending & \pending & \pending & \pending \\
+New-word counts & \pending & \pending & \pending & \pending \\
+All measures + claim statistics & \pending & \pending & \pending & \pending \\
+\midrule
+\multicolumn{5}{l}{\textit{Application text and retrieved evidence}} \\
+Title/abstract embedding MLP & 0.645 & 0.660 & 0.663 & 0.665 \\
+Claims-text ensemble & 0.668 & 0.678 & 0.686 & 0.681 \\
++ validation-selected context & 0.669 & 0.683 & 0.688 & 0.687 \\
+\midrule
+\multicolumn{5}{l}{\textit{Examiner-conditioned predictors}} \\
+Controls + claims + examiner (LR) & 0.678 & 0.766 & 0.718 & 0.770 \\
+Controls + claims + examiner (MLP) & 0.696 & 0.770 & 0.728 & 0.777 \\
+\bottomrule
+\end{tabular}
+\end{table*}

@@ -19,25 +19,17 @@ If the cleaned applications table and `claims_basic.parquet` are already shared,
 
 ### Build the cleaned tables
 
-From the repository root, with Python 3.10 or newer:
+Install the training environment and package as described in the root README.
+With the raw archives and official post-AIA labels available:
 
 ```sh
-python -m pip install pandas pyarrow
-python src/build_pre_aia_applications.py
-python src/build_claim_features.py
+python run.py applications
+python run.py claims
 ```
 
-The commands create `data/processed/applications_pre_aia.parquet` and `data/features/claims_basic.parquet`. Add one of the following modes to build a combined table:
-
-```sh
-# Exploratory combined table from the office-action archive
-python src/build_pre_aia_applications.py --provisional-post
-
-# Official combined table once the API labels are available
-python src/build_pre_aia_applications.py --api-labels data/processed/labels_post_aia.parquet
-```
-
-The first mode writes `data/processed/applications_pooled_provisional.parquet`. Its 2016 examples come from filings with a qualifying action in the archive, which stops on 11 July 2017. The second mode writes the team schema to `data/processed/applications.parquet`. [Shared applications table](https://github.com/SergiBF-IBZ/patent-novelty-ml/issues/2) · [Post-AIA labels](https://github.com/SergiBF-IBZ/patent-novelty-ml/issues/1)
+These write `data/processed/applications.parquet` and
+`data/features/claims_basic.parquet`. The old provisional pre-AIA-only builder
+was removed; the canonical table contains both cohorts and their supplied splits.
 
 ### Reuse the tables in a model
 
@@ -46,7 +38,7 @@ Each applications table contains one row per labeled filing, with the eight-digi
 ```python
 import pandas as pd
 
-apps = pd.read_parquet("data/processed/applications_pre_aia.parquet")
+apps = pd.read_parquet("data/processed/applications.parquet")
 claims = pd.read_parquet("data/features/claims_basic.parquet")
 rows = apps.merge(claims, on="application_number", how="left", validate="one_to_one")
 train = rows.loc[rows["split"].eq("train") & ~rows["parse_flag"].astype(bool)]
@@ -58,11 +50,13 @@ Keep parsing warnings in the table. The baseline filters them for its main fit. 
 
 ### Reproduce the label audit
 
-Open [02_data_quality.ipynb](../notebooks/02_data_quality.ipynb) and run all cells. It chooses the official combined table if present, then the provisional combined table, then the pre-AIA table. It reconstructs the eligible cohort and observed actions from the source files, checks the prepared labels, and compares coverage and warning exclusions across fields and splits. It also reruns a deterministic sample of first-action checks against the raw USPTO archive. To execute it from the repository root:
+Run the [data audit](../src/patent_novelty/diagnostics/data_checks.py) to inspect
+filing-year coverage and compare sampled research-dataset labels against USPTO
+API rows. It requires the original raw files, `pyUSPTO`, network access and
+`USPTO_API_KEY`. It performs API requests, so it is not part of the quick tests.
 
 ```sh
-python -m pip install nbconvert ipykernel
-jupyter nbconvert --to notebook --execute --inplace notebooks/02_data_quality.ipynb
+python run.py audit-data
 ```
 
 ## Download the raw files if you need to rebuild
@@ -103,7 +97,7 @@ for year in 2006 2007 2008 2009 2010 2011 2012 2013; do
 done
 ```
 
-For a pre-AIA training rebuild without the team's text Parquets, generate `data/target_apps.csv` from HUPD metadata, then extract 2008–2013. Use `include_post=True` and add the 2014–2016 archives to rebuild text for the combined training table. The shared 2006–2007 files are useful for earlier-document comparisons. [Text extractor](../src/extract_text.py)
+For a pre-AIA training rebuild without the team's text Parquets, generate `data/target_apps.csv` from HUPD metadata, then extract 2008–2013. Use `include_post=True` and add the 2014–2016 archives to rebuild text for the combined training table. The shared 2006–2007 files are useful for earlier-document comparisons. [Text extractor](../src/patent_novelty/data/text.py)
 
 ```sh
 python - <<'PY'
@@ -115,7 +109,7 @@ load_metadata(Path("data/raw"))[["application_number"]].to_csv(
 )
 PY
 for year in 2008 2009 2010 2011 2012 2013; do
-  python src/extract_text.py "$year" || break
+  python -m patent_novelty.data.text "$year" || break
 done
 ```
 

@@ -1,0 +1,17 @@
+block,target,model,baseline,challenger,challenger_auc,auc_delta,delta_ci_low,delta_ci_high,baseline_auc
+pre,y102,logistic,title_abstract,joint_full_text,0.5795,0.0201,-0.0074,0.0483,0.5594
+pre,y102,logistic,first_independent_claim,joint_full_text,0.5795,-0.0215,-0.0513,0.0086,0.601
+pre,y103,logistic,title_abstract,joint_full_text,0.616,0.0282,-0.0001,0.0562,0.5878
+pre,y103,logistic,first_independent_claim,joint_full_text,0.616,0.038,0.0128,0.0639,0.578
+pre,y102,neural,title_abstract,joint_full_text,0.5826,0.0116,-0.0148,0.0392,0.571
+pre,y102,neural,first_independent_claim,joint_full_text,0.5826,-0.024,-0.0525,0.0061,0.6065
+pre,y103,neural,title_abstract,joint_full_text,0.6119,0.0245,-0.0047,0.0589,0.5873
+pre,y103,neural,first_independent_claim,joint_full_text,0.6119,0.0327,0.0074,0.058,0.5792
+post,y102,logistic,title_abstract,joint_full_text,0.6145,0.0709,0.0396,0.1028,0.5437
+post,y102,logistic,first_independent_claim,joint_full_text,0.6145,-0.0121,-0.0374,0.0123,0.6267
+post,y103,logistic,title_abstract,joint_full_text,0.6034,0.0141,-0.0128,0.0419,0.5892
+post,y103,logistic,first_independent_claim,joint_full_text,0.6034,-0.0042,-0.0303,0.0208,0.6076
+post,y102,neural,title_abstract,joint_full_text,0.6066,0.0214,-0.0066,0.0498,0.5852
+post,y102,neural,first_independent_claim,joint_full_text,0.6066,-0.0081,-0.0365,0.019,0.6147
+post,y103,neural,title_abstract,joint_full_text,0.6015,0.0242,-0.0047,0.0534,0.5773
+post,y103,neural,first_independent_claim,joint_full_text,0.6015,0.0002,-0.0247,0.0275,0.6013

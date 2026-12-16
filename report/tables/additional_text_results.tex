@@ -1,0 +1,13 @@
+\begin{table}[t]
+\centering\small
+\caption{Additional filing-input experiments: test ROC-AUC. Three-seed frozen PatentSBERTa ensembles on matched filings (66,720 pre-AIA; 58,382 post-AIA). Context is selected by validation AUC separately per target; the four-centroid option also adds retrieval features. These cohorts differ slightly from the main baseline table.}
+\label{tab:additional-text}
+\begin{tabular}{lcccc}
+\toprule
+Model & Pre \S102 & Pre \S103 & Post \S102 & Post \S103 \\
+\midrule
+Claims-text ensemble & 0.6681 & 0.6785 & 0.6861 & 0.6812 \\
++ selected prior-art context & 0.6691 & 0.6834 & 0.6882 & 0.6871 \\
+\bottomrule
+\end{tabular}
+\end{table}

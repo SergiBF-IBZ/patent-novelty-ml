@@ -1,0 +1,17 @@
+block,target,features,val_auc,C
+pre,y102,l2,0.5922,0.1
+pre,y103,l2,0.6474,0.1
+pre,y102,l1,0.5951,1
+pre,y103,l1,0.644,10
+pre,y102,none,0.5879,0.0001
+pre,y103,none,0.6438,0.0001
+pre,y102,l2_variance,0.5766,1e-05
+pre,y103,l2_variance,0.6342,1e-05
+post,y102,l2,0.5993,0.1
+post,y103,l2,0.6237,0.1
+post,y102,l1,0.6018,1
+post,y103,l1,0.6214,1
+post,y102,none,0.5962,0.0001
+post,y103,none,0.6195,0.0001
+post,y102,l2_variance,0.5871,1e-05
+post,y103,l2_variance,0.6112,1e-05

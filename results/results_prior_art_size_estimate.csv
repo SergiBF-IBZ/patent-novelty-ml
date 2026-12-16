@@ -1,0 +1,2 @@
+existing_documents,added_documents,expanded_documents,prepared_text_bytes,vector_index_bytes,vector_fp32_bytes,total_dense_bytes,vector_fp16_bytes
+816983,50000,866983,18138798,482100,153600000,172220898,76800000

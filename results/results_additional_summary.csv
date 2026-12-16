@@ -1,0 +1,9 @@
+block,target,role,model,n_test,val_auc,test_auc,test_macro_f1,source_csv,source_file
+pre,y102,claims_text,context_no_prior_art,66720,0.6659707,0.668065,0.6184046,results_prior_art_sweep_test.csv,final_seed_ensembles.csv
+pre,y102,validation_selected,context_expanded_centroid,66720,0.6677302,0.6691448,0.6178186,results_prior_art_sweep_test.csv,final_seed_ensembles.csv
+pre,y103,claims_text,context_no_prior_art,66720,0.6867547,0.6784907,0.6157219,results_prior_art_sweep_test.csv,final_seed_ensembles.csv
+pre,y103,validation_selected,context_four_centroids_attention,66720,0.6899834,0.6834278,0.6197421,results_prior_art_sweep_test.csv,final_seed_ensembles.csv
+post,y102,claims_text,context_no_prior_art,58382,0.6707038,0.686146,0.6326214,results_prior_art_sweep_test.csv,final_seed_ensembles.csv
+post,y102,validation_selected,context_hupd_centroid,58382,0.6726543,0.6882021,0.6330503,results_prior_art_sweep_test.csv,final_seed_ensembles.csv
+post,y103,claims_text,context_no_prior_art,58382,0.6766376,0.6811555,0.6201204,results_prior_art_sweep_test.csv,final_seed_ensembles.csv
+post,y103,validation_selected,context_four_centroids_attention,58382,0.6822988,0.6870976,0.623875,results_prior_art_sweep_test.csv,final_seed_ensembles.csv

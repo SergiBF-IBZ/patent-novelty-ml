@@ -41,32 +41,18 @@ python -m pip install 'torch>=2.6' 'transformers==5.3.0' filelock
 
 Copy `data/raw/hupd_metadata_2022-02-22.feather` and all 13 yearly Parquets from `data/text/text_2004.parquet` through `data/text/text_2016.parquet` into the checkout. The builder downloads the pinned PatentSBERTa checkpoint on first use. It encodes title plus abstract with a 256-token cap, takes the CLS vector, and L2-normalizes it. Each row in the array corresponds to the same row in the ID Parquet. The build checkpoints under `data/vectors/.patentsberta_work/`. To resume an interrupted build, rerun with the same inputs and device precision. A regenerated array can differ slightly across devices or library versions.
 
-Start encoding and open its progress page:
+Run the package workflows directly (use `--help` for their arguments):
 
 ```sh
-python src/run_patentsberta.py --stages encode --device auto --open
+python run.py embeddings --help
+python run.py text-logistic --help
+python run.py text-mlp --help
+python run.py text-tune --help
 ```
 
-## Train with the live dashboard
-
-You need the two embedding files plus `data/processed/applications.parquet` and `data/features/claims_basic.parquet`. See the [data guide](data.md) for those tables. The training scripts use the official application labels and separate chronological splits for pre-AIA and post-AIA.
-
-Logistic regression uses the CPU. Install PyTorch for the neural stages. On a laptop use `--device auto` or `--device mps` for Apple Silicon. In an allocated GPU job on Kuma, use `--device cuda`.
-
-```sh
-# Train logistic regression first and open the progress page.
-python src/run_patentsberta.py --stages logistic --open
-
-# Run both neural model families on the existing embeddings.
-python src/run_patentsberta.py --stages neural joint --device auto --open
-
-# Reproduce logistic, both neural families, and validation-selected tuning.
-python src/run_patentsberta.py --stages logistic neural joint tune --device auto --open
-```
-
-The launcher prints the dashboard address, normally **http://127.0.0.1:8765/**. It shows encoding counts or training epochs, stage status, and held-out ROC-AUC and macro F1 as they become available. Use `--port 0` for another free port. The page is local to the machine running the command. In a headless run, leave out `--open` and use `--exit-when-done` so the job exits after training. Follow the printed log files from the shell on that machine.
-
-Each invocation saves its own logs, CSV reports, and model checkpoints under `data/runs/patentsberta-*/`. The embeddings themselves live in the shared `data/vectors/` location across runs. Keep the launcher terminal open while training. After completion, press Ctrl-C to close the dashboard.
+Training requires the prepared application and claim-feature tables. The obsolete
+live dashboard was removed; each workflow reports progress to the terminal and
+writes its configured outputs. Choose output locations before starting a run.
 
 ## Load the vectors in another model
 

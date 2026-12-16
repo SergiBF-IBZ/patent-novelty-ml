@@ -1,0 +1,26 @@
+# Results index
+
+For Jules's additional experiments, start with the
+[short interpretation and report guidance](../docs/additional-experiments.md).
+
+| File | Use |
+|---|---|
+| `results_additional_summary.csv` | Two report rows: claims-text ensemble and validation-selected context, four cohort/target pairs each |
+| `results_additional_paired.csv` | All twelve saved ensemble paired comparisons; retain reference/model columns when filtering |
+| `results_qwen_snapshot.csv` | Eight Qwen comparisons transcribed from rounded notebook tables; not a raw cluster export |
+| `results_prior_art_sweep_{test,validation,paired,retrieval}.csv` | Full experiment archive; filter by `source_file`, cohort, model and target before comparing |
+| `results_scitas_sweep_*.csv` | Claims architecture selection and paired comparisons |
+| `results_expanded_prior_art_*.csv` | Corpus-expansion logistic comparison, citation audit and abstract pilot |
+| `results_first_claim_pilot*.csv`, `results_joint_patent_text*.csv` | Earlier smaller-sample pilots |
+| `results_learning_curves*.csv`, `results_patentsberta_forward_cv*.csv`, `results_tfidf_normalization*.csv` | Supporting diagnostics |
+
+Existing baseline, examiner and replication CSVs retain their original roles in
+`src/patent_novelty/reporting/figures.py`. Not every CSV belongs in the report. The sweep exports mix
+protocols and sample sizes, and contain exploratory test scores; do not select
+headline models by sorting the combined test AUC column.
+
+Regenerate only the compact exports with
+`python -m patent_novelty.reporting.summary`. Input precision is preserved;
+blank Qwen metrics mean unavailable in the selected snapshot, not zero. LoRA
+`delta_auc` and its interval compare references minus filing-only. Original
+source CSVs and notebook snapshots remain the audit trail.

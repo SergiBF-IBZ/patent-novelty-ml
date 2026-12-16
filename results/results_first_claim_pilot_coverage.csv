@@ -1,0 +1,7 @@
+block,split,sampled,parsed
+post,test,4000,3993
+post,train,8000,7989
+post,val,3000,2997
+pre,test,4000,3996
+pre,train,8000,7977
+pre,val,3000,2999

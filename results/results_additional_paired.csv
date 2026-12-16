@@ -1,0 +1,13 @@
+source_file,block,target,delta_auc,ci_low,ci_high,name,reference,n_test,family
+seed_paired.csv,pre,y102,0.0015777,0.0004178,0.002736,context_four_centroids_attention,context_no_prior_art,,
+seed_paired.csv,pre,y102,6.76e-05,-0.0001112,0.0002517,context_expanded_centroid,context_hupd_centroid,,
+seed_paired.csv,pre,y102,0.0005655,-0.0005304,0.0017731,context_four_centroids_attention,context_hupd_centroid,,
+seed_paired.csv,pre,y103,0.0049371,0.0035936,0.0063156,context_four_centroids_attention,context_no_prior_art,,
+seed_paired.csv,pre,y103,0.0001595,-0.0001774,0.0004721,context_expanded_centroid,context_hupd_centroid,,
+seed_paired.csv,pre,y103,0.0034189,0.0020267,0.0047892,context_four_centroids_attention,context_hupd_centroid,,
+seed_paired.csv,post,y102,0.0015191,0.0002932,0.0025807,context_four_centroids_attention,context_no_prior_art,,
+seed_paired.csv,post,y102,3.28e-05,-0.0001641,0.0001977,context_expanded_centroid,context_hupd_centroid,,
+seed_paired.csv,post,y102,-0.000537,-0.0016364,0.0006118,context_four_centroids_attention,context_hupd_centroid,,
+seed_paired.csv,post,y103,0.0059421,0.0040698,0.0078672,context_four_centroids_attention,context_no_prior_art,,
+seed_paired.csv,post,y103,2.79e-05,-0.000254,0.0002945,context_expanded_centroid,context_hupd_centroid,,
+seed_paired.csv,post,y103,0.0025747,0.0008791,0.0042113,context_four_centroids_attention,context_hupd_centroid,,

@@ -1,0 +1,9 @@
+experiment,block,target,n_test,filing_auc,references_auc,matched_patentsberta_auc,filing_macro_f1,references_macro_f1,matched_patentsberta_macro_f1,delta_auc,delta_ci_low,delta_ci_high,source_snapshot,source_key,source_section,provenance
+zero_shot,pre,y102,66720,0.4863,0.4949,0.6696,,,,,,,results/provenance/qwen_notebook_snapshots.json,zero_shot_recap,Qwen head-to-head / Final zero-shot test AUC,rounded_notebook_snapshot
+zero_shot,pre,y103,66720,0.5251,0.5062,0.6834,,,,,,,results/provenance/qwen_notebook_snapshots.json,zero_shot_recap,Qwen head-to-head / Final zero-shot test AUC,rounded_notebook_snapshot
+zero_shot,post,y102,58382,0.4952,0.4853,0.6877,,,,,,,results/provenance/qwen_notebook_snapshots.json,zero_shot_recap,Qwen head-to-head / Final zero-shot test AUC,rounded_notebook_snapshot
+zero_shot,post,y103,58382,0.5058,0.4925,0.6871,,,,,,,results/provenance/qwen_notebook_snapshots.json,zero_shot_recap,Qwen head-to-head / Final zero-shot test AUC,rounded_notebook_snapshot
+lora_pilot,pre,y102,2498,0.5962,0.5585,0.6778,0.5768,0.5248,0.6248,-0.0377,-0.0626,-0.0155,results/provenance/qwen_notebook_snapshots.json,lora_pilot,20. Qwen3-4B LoRA with actual published claims,rounded_notebook_snapshot
+lora_pilot,pre,y103,2498,0.5584,0.5550,0.6871,0.5301,0.5225,0.5949,-0.0034,-0.0329,0.0308,results/provenance/qwen_notebook_snapshots.json,lora_pilot,20. Qwen3-4B LoRA with actual published claims,rounded_notebook_snapshot
+lora_pilot,post,y102,2495,0.6003,0.5527,0.6906,0.5692,0.5367,0.6019,-0.0476,-0.0698,-0.0237,results/provenance/qwen_notebook_snapshots.json,lora_pilot,20. Qwen3-4B LoRA with actual published claims,rounded_notebook_snapshot
+lora_pilot,post,y103,2495,0.5514,0.5126,0.6934,0.5028,0.4695,0.6290,-0.0387,-0.0694,-0.0079,results/provenance/qwen_notebook_snapshots.json,lora_pilot,20. Qwen3-4B LoRA with actual published claims,rounded_notebook_snapshot

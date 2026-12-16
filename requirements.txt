@@ -12,5 +12,5 @@ nltk==3.10.0
 filelock==3.29.4
 pyUSPTO==0.6.2
 torch==2.15.0
-transformers==X.Y.Z   # PatentSBERTa embeddings: ask Jules for his version
+transformers==5.3.0   # Documented in docs/patentsberta.md; full GPU environment still needs verification
 jupyter                 # notebooks only

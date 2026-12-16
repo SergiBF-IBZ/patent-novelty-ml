@@ -1,0 +1,9 @@
+block,scope,method,sampled,archival_actions,official_date_matches,references,us_references,linked_to_text,eligible,retrieved,recall_at_10,excluded_outside_index,excluded_unresolved_type,excluded_not_public_at_filing,excluded_filing_not_earlier,excluded_other_field
+post,archival_first_action,title_abstract,1000,951,951,2071,1938,930,848,52,0.0613,1008,133,69,7,6.0
+post,archival_first_action,first_claim,1000,951,951,2071,1938,930,848,45,0.0531,1008,133,69,7,6.0
+post,official_date_match,title_abstract,1000,951,951,2071,1938,930,848,52,0.0613,1008,133,69,7,6.0
+post,official_date_match,first_claim,1000,951,951,2071,1938,930,848,45,0.0531,1008,133,69,7,6.0
+pre,archival_first_action,title_abstract,1000,1000,1000,2145,1991,563,459,44,0.0959,1428,154,87,17,
+pre,archival_first_action,first_claim,1000,1000,1000,2145,1991,563,459,28,0.061,1428,154,87,17,
+pre,official_date_match,title_abstract,1000,1000,1000,2145,1991,563,459,44,0.0959,1428,154,87,17,
+pre,official_date_match,first_claim,1000,1000,1000,2145,1991,563,459,28,0.061,1428,154,87,17,

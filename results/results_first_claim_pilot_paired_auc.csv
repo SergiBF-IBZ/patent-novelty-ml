@@ -1,0 +1,9 @@
+block,target,challenger,challenger_auc,auc_delta,delta_ci_low,delta_ci_high,reference_auc
+post,y102,first_independent_claim,0.6497,0.0173,0.0046,0.0301,0.6324
+post,y102,both,0.6492,0.0168,0.0072,0.0273,0.6324
+post,y103,first_independent_claim,0.6332,0.0073,-0.0077,0.0218,0.626
+post,y103,both,0.6205,-0.0055,-0.0153,0.0043,0.626
+pre,y102,first_independent_claim,0.6473,0.053,0.0376,0.0693,0.5944
+pre,y102,both,0.6334,0.039,0.027,0.0518,0.5944
+pre,y103,first_independent_claim,0.6249,0.0027,-0.0099,0.0162,0.6222
+pre,y103,both,0.6224,0.0002,-0.0091,0.0097,0.6222

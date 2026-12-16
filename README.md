@@ -1,105 +1,92 @@
-# Who decides novelty? Predicting patent rejections from text and examiners
+# Predicting patent rejections from novelty measures, claim text and examiner history
 
-CS-433 Machine Learning (EPFL, Fall 2026), Project 2, ML4Science track, hosted by Davide Bavato (ENTC lab).
-Team: Sergi Boned Ferrer, Jules Silvestre, Daniela Hu.
+CS-433 Machine Learning for Science, EPFL, Fall 2026. Daniela Hu, Sergi Boned
+Ferrer and Jules Silvestre; supervised by Davide Bavato (ENTC).
 
-We predict whether a US patent application receives a **novelty (§102)** or **obviousness (§103)**
-rejection in the examiner's first office action, and use the results to study how examiners judge
-novelty. About 510,000 applications from three fields (G06F computing, H01L semiconductors,
-A61K pharma), filed 2008–2016, with text from HUPD and labels from USPTO office-action data.
+We predict novelty (§102) and obviousness (§103) rejections in the first non-final
+US office action. The study connects established novelty measures, claim-text
+representations, retrieved prior art and examiner history. Predicting a recorded
+decision is not the same as measuring an invention's intrinsic novelty.
 
-**Main findings** (test AUC, out-of-time):
-- From the application alone (claim structure and text embeddings): about 0.65–0.67.
-- Adding the examiner's past strictness: up to 0.73 (§102) and 0.78 (§103). Who examines matters
-  more than the text, especially for obviousness.
-- Flexible models (boosted trees, neural networks) add at most 0.02: the limit is the information in
-  the inputs, not the model.
-- In computing and semiconductors, §102 and §103 partly replace each other.
+## Read the report
 
-## Quick start: reproduce the report's tables and figures (no data needed)
+- **[Report PDF](report/report.pdf)** — four-page main text, then ethics, references and appendices.
+- **[Report source and completion steps](report/README.md)** — Daniela's missing results are blank pending her exports.
+- **[Reproducibility audit](docs/reproducibility.md)** — what is verified and what remains incomplete.
 
-```bash
-pip install -r requirements.txt
-python src/make_figures.py      # reads results/*.csv, writes report/tables/*.tex and report/figures/*.pdf
+Claims-text ensembles reach approximately 0.67–0.69 AUC. Retrieved context adds
+modest gains; corpus expansion alone adds little. Examiner-conditioned models
+reach approximately 0.77 for §103 under a different information setting. The
+comparison against all literature measures is still pending; no improvement over
+those measures is claimed yet.
+
+## Rebuild the report without patent data
+
+```sh
+python -m venv .venv-report
+.venv-report/bin/python -m pip install -r requirements-report.txt
+# Install Tectonic separately (macOS: brew install tectonic)
+.venv-report/bin/python run.py report
 ```
 
-## Run the models on the data sample (no full data needed)
+The first Tectonic build downloads TeX resources. For compact tables only,
+`python run.py report --tables-only` needs only Python's standard library.
+Run `python run.py check` to list unfinished submission items.
+The lightweight report environment is separate from the unverified full training
+pins in `requirements.txt`.
 
-The full data is about 40 GB. `data_sample.zip` holds a 2% random sample (about 10,000 applications)
-of every processed file the evaluation scripts read, in the same folder layout.
-Download link: **ADD LINK**
+## Find the evidence and code
 
-```bash
-# unzip data_sample.zip into data/  (so you get data/processed/, data/features/, data/vectors/)
-python src/evaluate.py --features claims_basic   # baseline ladder
-python src/examiner_strictness.py                # examiner models
-python src/neural_and_joint.py                   # neural network and joint §102/§103 analysis
-```
-
-These scripts overwrite the CSVs in `results/`. Results on the sample are noisier than in the
-report because it has 50 times fewer applications. Building features from scratch (text extraction,
-similarity to all earlier documents, classic measures) needs the full corpus, see below.
-
-## Repository structure
-
-```
-src/          all pipeline scripts (one step each, run from the repository root)
-notebooks/    data checks and exploratory analysis
-results/      every result as CSV (what the report reports)
-report/       tables and figures generated for the report
-docs/         data.md (get the data), patentsberta.md (embeddings), decisions.md (every method decision and why)
-```
-
-## Full pipeline
-
-Run from the repository root, in this order. Every script's docstring explains its inputs and outputs.
-Design choices (splits, label definitions, leakage rules, hyperparameters) are explained in
-[docs/decisions.md](docs/decisions.md).
-
-**1. Data** — download instructions in [docs/data.md](docs/data.md) (HUPD, USPTO Office Action
-Research Dataset, PatentsView). Post-AIA labels come from the USPTO Office Action Rejection API and
-need a free API key in the environment variable `USPTO_API_KEY` (never in the code).
-
-| Step | Script |
+| Location | Read it for |
 |---|---|
-| Applications in scope (3 fields, 2004–2016) | `make_target_list.py` |
-| Text of each application (one HUPD year at a time) | `extract_text.py <YEAR>` |
-| Post-AIA labels from the API | `download_api_labels.py`, `make_labels_post_aia.py` |
-| Shared applications table (labels, splits, controls, examiner) | `make_applications.py` |
+| [results/](results/README.md) | Saved metrics, compact report inputs and source mapping |
+| [src/](src/README.md) | Pipeline and experiment implementations |
+| [notebooks/](notebooks/README.md) | Read-only presentation of saved results |
+| [docs/pipeline.md](docs/pipeline.md) | Full data → features → evaluation workflow |
+| [docs/decisions.md](docs/decisions.md) | Splits, labels and method choices |
+| [docs/additional-experiments.md](docs/additional-experiments.md) | Detailed interpretation of Jules's extra experiments |
 
-**2. Features** (written to `data/features/` and `data/vectors/`)
+## Reproduce models
 
-| Feature | Script |
-|---|---|
-| Claim structure | `build_claim_features.py` |
-| Fleming familiarity | `build_familiarity.py` |
-| Foster, Shi and Evans measures | `build_foster.py` |
-| Arts et al. new words | `build_new_words.py` |
-| TF-IDF / SVD and PatentSBERTa vectors | `build_text_vectors.py --method tfidf`, `--method patentsberta` |
-| Similarity to earlier documents | `build_similarity_features.py` |
-| Citation lookback (choice of the 15-year window) | `citation_age.py` |
+Full retraining needs the data described in [docs/data.md](docs/data.md), feature
+Parquets, pretrained checkpoints and the relevant CPU/GPU environment. The shared
+data snapshot and sample download link are not yet finalized; see
+[the audit](docs/reproducibility.md). Data stays under the Git-ignored `data/` directory.
+Do not expect a fresh clone to train the full pipeline without those inputs.
 
-**3. Models and analyses** (written to `results/`)
+Install the training dependencies from `requirements.txt` in your training environment,
+then run `python -m pip install -e . --no-deps`. The `run.py` entry point also works
+without installing the package. Use `python run.py --help` to list workflows.
 
-| Analysis | Script |
-|---|---|
-| Baseline ladder, logistic regression, C tuned by leave-one-year-out CV | `evaluate.py --features ...` |
-| Classic measures: association with rejections | `replication_associations.py` |
-| Text models (TF-IDF, PatentSBERTa, boosted trees, MLPs) | `evaluate_text_vectors.py`, `evaluate_boosted_trees.py`, `evaluate_patentsberta.py`, `evaluate_patentsberta_mlp.py`, `tune_patentsberta_mlp.py` (see [docs/patentsberta.md](docs/patentsberta.md)) |
-| Examiner strictness | `examiner_strictness.py` |
-| Reliability of examiner rates | `examiner_reliability.py` |
-| Stability over time and across the 2013 law change | `stability.py` |
-| Neural network and joint §102/§103 | `neural_and_joint.py` |
-| Decile table | `deciles.py` |
-| Report tables and figures | `make_figures.py` |
+With the prepared applications and feature files available:
 
-## Data and privacy
+```sh
+python run.py baseline --features claims_basic
+python run.py baseline --features claims_basic familiarity foster new_words
+python -m patent_novelty.models.examiner.logistic
+```
 
-No data is stored in the repository. Examiner names are never saved: examiners are anonymous integer
-IDs, and only aggregates are reported.
+These commands write evaluation CSVs in `results/`; use `--tag` for an exploratory
+baseline run to avoid replacing its report input. A small data sample can test
+execution but will not reproduce the full-cohort scores. The existing
+`src/patent_novelty/data/sample.py` builds a sample for sharing; its final download location must
+be supplied before submission.
 
-## External libraries, models and data
+## Check changes
 
-scikit-learn, pandas, NumPy, SciPy, PyTorch, Hugging Face Transformers, NLTK, NetworkX, matplotlib;
-the PatentSBERTa model (AI-Growth-Lab/PatentSBERTa); HUPD (Suzgun et al.); USPTO Office Action
-Research Dataset and Office Action Rejection API; PatentsView. Versions in `requirements.txt`.
+```sh
+python -m unittest discover -s tests -v
+python run.py check
+```
+
+Tests guard shared parsing/metrics and the package/notebook boundaries. Submission
+checks list missing exports and metadata separately from code errors. The
+[architecture guide](src/README.md) explains the retained workflows.
+
+## Sources and privacy
+
+HUPD, USPTO office-action datasets/APIs and PatentsView supply the research data.
+Models include PatentSBERTa and Qwen; libraries include scikit-learn, PyTorch and
+Transformers. Citations are in the report, with acquisition details in the data
+guide. Examiner names are excluded from analysis outputs; reported results are
+aggregates. Anonymous identifiers are not a guarantee against reidentification.
