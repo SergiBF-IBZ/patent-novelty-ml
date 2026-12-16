@@ -1,0 +1,17 @@
+block,target,level,min_apps,n_groups,split_half_r,reliability
+pre,y102,examiner,20,2279,0.731,0.845
+pre,y102,examiner,50,1300,0.826,0.905
+pre,y102,examiner,100,423,0.862,0.926
+pre,y102,art_unit,20,426,0.667,0.8
+pre,y103,examiner,20,2279,0.876,0.934
+pre,y103,examiner,50,1300,0.918,0.957
+pre,y103,examiner,100,423,0.947,0.973
+pre,y103,art_unit,20,426,0.733,0.846
+post,y102,examiner,20,2182,0.783,0.878
+post,y102,examiner,50,1334,0.848,0.918
+post,y102,examiner,100,343,0.913,0.955
+post,y102,art_unit,20,396,0.514,0.679
+post,y103,examiner,20,2182,0.872,0.932
+post,y103,examiner,50,1334,0.913,0.955
+post,y103,examiner,100,343,0.938,0.968
+post,y103,art_unit,20,396,0.754,0.859
