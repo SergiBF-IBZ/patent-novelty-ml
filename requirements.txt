@@ -1,12 +1,16 @@
-# HUPD is loaded through a dataset script, which needs datasets < 4.0
-datasets<4.0
-pandas
-pyarrow
-numpy
-scikit-learn
-matplotlib
-seaborn
-jupyter
-tqdm
-sentence-transformers
-pyUSPTO
+# Python 3.14
+numpy==2.4.6
+pandas==3.0.3
+pyarrow==23.0.1
+scipy==1.18.0
+scikit-learn==1.9.0
+matplotlib==3.11.0
+joblib==1.5.3
+threadpoolctl==3.5.0
+networkx==3.6.1
+nltk==3.10.0
+filelock==3.29.4
+pyUSPTO==0.6.2
+torch==2.15.0
+transformers==X.Y.Z   # PatentSBERTa embeddings: ask Jules for his version
+jupyter                 # notebooks only

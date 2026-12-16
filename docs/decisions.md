@@ -63,3 +63,12 @@ Three checks (issue #15). Cross-regime: a controls + claims model trained before
 - Co-occurrence (train + validation years): in G06F and H01L, §103 is less likely when §102 is raised
   (G06F pre: 0.63 vs 0.86), and both together occur less often than under independence. The grounds
   act partly as alternatives. In A61K they are close to independent. Correlation only, first action only.
+
+## Reliability of examiner strictness (TA question, 14 Dec)
+
+- Split-half test (`src/examiner_reliability.py`): two random halves of each examiner's
+  train + validation applications, correlation of the two rates, Spearman-Brown corrected.
+- Median examiner has only 6-7 applications, but the ~1,300 examiners with 50+ handle ~70%
+  of applications. Their reliability is 0.90-0.92 (§102) and 0.95-0.96 (§103).
+- Conclusion: differences between examiners are real, not noise. For examiners with few
+  cases the shrinkage toward the art unit does most of the work; listed as a limitation.
