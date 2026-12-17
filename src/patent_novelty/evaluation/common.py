@@ -1,31 +1,9 @@
-"""Issue #13: shared evaluation framework and baseline models.
+"""Shared data loading, logistic preprocessing, selection and scoring.
 
-Every model in the project goes through this script, so all results are comparable.
-
-For each block (pre / post AIA) and each target (y102, y103):
-  1. Tune the regularisation strength C of a logistic regression by cross-validation
-     inside the training years, one fold per filing year (no fold mixes years).      [Lecture 4a]
-  2. Report validation AUC and choose a decision threshold for macro F1 on validation.
-  3. Refit on training + validation years and score the test year once,
-     with test macro F1 at the validation threshold and a 95% bootstrap interval for test AUC.
-
-Ladder of models (each row adds information to the one before):
-  majority                 always predicts the training base rate (AUC = 0.5)
-  controls                 field, applicant size, continuation, foreign applicant
-  controls + <feature>     one row per feature file given with --features
-  controls + all features  when more than one feature file is given
-  claims_basic only        claims without controls when --claims-only is given
-
-Feature files: data/features/<name>.parquet with application_number + numeric score columns.
-Missing scores are filled with the training median (plus a "was missing" indicator).
-
-Usage (from the repo root):
-  python -m patent_novelty.evaluation.common                                # controls only
-  python -m patent_novelty.evaluation.common --features claims_basic       # + Jules's claim features
-  python -m patent_novelty.evaluation.common --features claims_basic --claims-only
-  python -m patent_novelty.evaluation.common --features claims_basic tfidf_svd_distance --ablate tfidf_svd_distance
-  python -m patent_novelty.evaluation.common --features claims_basic familiarity --all-rows
-Output: results/results_<tag>.csv and a printed table.
+The tabular baseline uses these helpers; other experiments reuse the relevant
+pieces. Run the baseline with ``python run.py baseline --features claims_basic``.
+Numeric inputs are median-imputed (with missingness indicators) and standardized;
+categorical controls are one-hot encoded. Fit every transform on training rows.
 """
 
 import numpy as np
@@ -73,13 +51,21 @@ def make_model(numeric_cols, C, *, controls=True):
     """Logistic regression with standardised features and optional controls."""
     categorical = CATEGORICAL if controls else []
     numeric = BINARY + numeric_cols if controls else numeric_cols
-    prep = ColumnTransformer([
+    # 1. Prepare numeric and categorical inputs separately.
+    numeric_transform = make_pipeline(
+        SimpleImputer(strategy="median", add_indicator=True),
+        StandardScaler(),
+    )
+    preprocessing = ColumnTransformer([
         ("cat", OneHotEncoder(handle_unknown="ignore"), categorical),
-        ("num", make_pipeline(SimpleImputer(strategy="median", add_indicator=True), StandardScaler()),
-         numeric),
+        ("num", numeric_transform, numeric),
     ])
-    clf = LogisticRegression(C=C, class_weight="balanced", max_iter=2000)   # balanced: classes are not 50/50
-    return Pipeline([("prep", prep), ("clf", clf)])
+
+    # 2. Keep the original library solver and class weighting.
+    classifier = LogisticRegression(C=C, class_weight="balanced", max_iter=2000)
+
+    # Step names are part of the saved-model interface.
+    return Pipeline([("prep", preprocessing), ("clf", classifier)])
 
 
 def tune_C(train, y, numeric_cols, *, controls=True):
@@ -92,9 +78,10 @@ def tune_C(train, y, numeric_cols, *, controls=True):
     for C in C_GRID:
         aucs = []
         for fit_idx, held_idx in folds:
-            m = make_model(numeric_cols, C, controls=controls)
-            m.fit(train.iloc[fit_idx][cols], y.iloc[fit_idx])
-            aucs.append(roc_auc_score(y.iloc[held_idx], m.predict_proba(train.iloc[held_idx][cols])[:, 1]))
+            model = make_model(numeric_cols, C, controls=controls)
+            model.fit(train.iloc[fit_idx][cols], y.iloc[fit_idx])
+            probabilities = model.predict_proba(train.iloc[held_idx][cols])[:, 1]
+            aucs.append(roc_auc_score(y.iloc[held_idx], probabilities))
         scores[C] = np.mean(aucs)
     best = max(scores, key=scores.get)
     return best, scores[best]

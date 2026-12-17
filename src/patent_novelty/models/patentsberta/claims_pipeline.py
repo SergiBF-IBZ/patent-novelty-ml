@@ -14,9 +14,9 @@ from filelock import FileLock
 from patent_novelty.evaluation.common import ROOT
 from patent_novelty.features.claim_text import first_independent_claim
 from patent_novelty.features.claim_text import encode, joint_text, load_encoder
-from patent_novelty.models.text.logistic import load_cohorts
-from patent_novelty.models.text.mlp import choose_device
-from patent_novelty.models.text.training import run_experiment
+from patent_novelty.models.patentsberta.evaluate_logistic import load_cohorts
+from patent_novelty.models.patentsberta.train_mlp import choose_device
+from patent_novelty.models.patentsberta.train_claims_mlp import run_experiment
 
 CHUNK_ROWS = 512
 

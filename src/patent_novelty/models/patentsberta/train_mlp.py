@@ -11,7 +11,7 @@ from sklearn.metrics import f1_score, roc_auc_score
 from torch import nn
 
 from patent_novelty.evaluation.common import ROOT, RESULTS, SEED
-from patent_novelty.models.text.logistic import FEATURE_SETS, TARGETS, design_matrices, load_cohorts, measure, split_block, write_results
+from patent_novelty.models.patentsberta.evaluate_logistic import FEATURE_SETS, TARGETS, design_matrices, load_cohorts, measure, split_block, write_results
 
 BATCH_SIZE = 1024
 MAX_EPOCHS = 30
@@ -35,14 +35,20 @@ def choose_device(requested):
 def create_network(n_inputs, joint, widths=None, dropout=0.2):
     if widths is None:
         widths = (256, 64) if n_inputs >= 768 else (64,)
+    # Keep the Sequential layout: existing checkpoints use its numeric layer keys.
     layers = []
     for width in widths:
-        layers.extend((nn.Linear(n_inputs, width), nn.ReLU(), nn.Dropout(dropout)))
+        layers.append(nn.Linear(n_inputs, width))
+        layers.append(nn.ReLU())
+        layers.append(nn.Dropout(dropout))
         n_inputs = width
-    return nn.Sequential(*layers, nn.Linear(n_inputs, 4 if joint else 2))
+    output_size = 4 if joint else 2
+    layers.append(nn.Linear(n_inputs, output_size))
+    return nn.Sequential(*layers)
 
 
 def joint_labels(labels):
+    """Encode (y102, y103): neither=0, only 103=1, only 102=2, both=3."""
     return 2 * labels[:, 0] + labels[:, 1]
 
 
@@ -57,18 +63,42 @@ def probabilities(model, features, joint):
         return logits.sigmoid().cpu().numpy(), None
 
 
+def train_epoch(model, optimizer, loss_fn, features, labels):
+    """One shuffled epoch: forward pass, loss, backward pass, optimizer update.
+
+    Keep the original device-side permutation and batch size. Replacing this
+    with a DataLoader would change the random-number sequence and training.
+    """
+    model.train()
+    batches = torch.randperm(len(features), device=features.device).split(BATCH_SIZE)
+    for indices in batches:
+        optimizer.zero_grad(set_to_none=True)
+        logits = model(features[indices])
+        loss = loss_fn(logits, labels[indices])
+        loss.backward()
+        optimizer.step()
+
+
 def train_network(x_fit, y_fit, x_eval, y_eval, device, joint, fixed_epochs=None, *,
                   widths=None, dropout=0.2, weight_decay=WEIGHT_DECAY, monitor_train=False,
                   learning_rate=LR, seed=SEED):
+    """Select epochs on validation, or refit for a fixed number of epochs.
+
+    Returns (best_epoch, validation_scores) during selection, and
+    (model, probabilities, joint_probabilities) during the final refit.
+    """
+    # 1. Initialize the same network and optimizer from the same seed.
     torch.manual_seed(seed)
     model = create_network(x_fit.shape[1], joint, widths, dropout).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate, weight_decay=weight_decay)
+    # 2. Move inputs to the device without changing their feature dtype.
     x = torch.as_tensor(x_fit, device=device)
     y = torch.as_tensor(y_fit, dtype=torch.float32, device=device)
     x_holdout = torch.as_tensor(x_eval, device=device)
     if monitor_train:
         sample = np.random.default_rng(SEED).choice(len(x_fit), min(8192, len(x_fit)), replace=False)
         x_sample = x[torch.as_tensor(sample, device=device)]
+    # 3. Choose the original joint or class-weighted binary loss.
     if joint:
         y = joint_labels(y).long()
         loss_fn = nn.CrossEntropyLoss()
@@ -77,12 +107,9 @@ def train_network(x_fit, y_fit, x_eval, y_eval, device, joint, fixed_epochs=None
         loss_fn = nn.BCEWithLogitsLoss(pos_weight=(len(y) - positives) / positives)
     best_auc = -np.inf
     best_epoch = 0
+    # 4. Train, then use validation AUC for epoch selection (never test AUC).
     for epoch in range(1, (fixed_epochs or MAX_EPOCHS) + 1):
-        model.train()
-        for batch in torch.randperm(len(x), device=device).split(BATCH_SIZE):
-            optimizer.zero_grad(set_to_none=True)
-            loss_fn(model(x[batch]), y[batch]).backward()
-            optimizer.step()
+        train_epoch(model, optimizer, loss_fn, x, y)
         if fixed_epochs is None:
             scores, _ = probabilities(model, x_holdout, joint)
             mean_auc = np.mean([roc_auc_score(y_eval[:, i], scores[:, i]) for i in range(len(TARGETS))])

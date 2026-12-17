@@ -9,9 +9,9 @@ import pandas as pd
 from sklearn.metrics import roc_auc_score
 
 from patent_novelty.evaluation.common import SEED, macro_f1, tune_macro_f1_threshold
-from patent_novelty.models.retrieval.expansion import TARGETS
-from patent_novelty.models.retrieval.sweep import BLOCKS, OPTIONS, columns, context_data, data, fit_context, split, write
-from patent_novelty.models.text.training import matrices
+from patent_novelty.models.prior_art.corpus_similarity_logistic import TARGETS
+from patent_novelty.models.prior_art.compare_models import BLOCKS, OPTIONS, columns, context_data, data, fit_context, split, write
+from patent_novelty.models.patentsberta.train_claims_mlp import matrices
 
 SEEDS = (10, 37, 81)
 MODELS = (

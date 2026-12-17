@@ -17,7 +17,7 @@ import pandas as pd
 from sklearn.metrics import roc_auc_score
 
 from patent_novelty.evaluation.common import RESULTS, SEED, bootstrap_auc, load_table
-from patent_novelty.models.examiner.logistic import fit_score, strictness
+from patent_novelty.models.tabular.examiner_logistic import fit_score, strictness
 
 M = 5   # shrinkage strength chosen most often on the validation years (issue #14)
 

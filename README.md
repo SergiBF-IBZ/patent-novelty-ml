@@ -41,6 +41,7 @@ pins in `requirements.txt`.
 |---|---|
 | [results/](results/README.md) | Saved metrics, compact report inputs and source mapping |
 | [src/](src/README.md) | Pipeline and experiment implementations |
+| [Model index](src/patent_novelty/models/README.md) | Implemented classifiers and their training workflows |
 | [notebooks/](notebooks/README.md) | Read-only presentation of saved results |
 | [docs/pipeline.md](docs/pipeline.md) | Full data → features → evaluation workflow |
 | [docs/decisions.md](docs/decisions.md) | Splits, labels and method choices |
@@ -63,7 +64,7 @@ With the prepared applications and feature files available:
 ```sh
 python run.py baseline --features claims_basic
 python run.py baseline --features claims_basic familiarity foster new_words
-python -m patent_novelty.models.examiner.logistic
+python -m patent_novelty.models.tabular.examiner_logistic
 ```
 
 These commands write evaluation CSVs in `results/`; use `--tag` for an exploratory

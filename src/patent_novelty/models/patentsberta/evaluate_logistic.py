@@ -103,6 +103,17 @@ def logistic(C):
     return LogisticRegression(C=C, class_weight="balanced", max_iter=500, random_state=SEED)
 
 
+def select_regularization(x_train, y_train, x_val, y_val):
+    """Fit each C on training rows; keep the first maximum validation AUC."""
+    candidates = []
+    for C in C_GRID:
+        model = logistic(C).fit(x_train, y_train)
+        probabilities = model.predict_proba(x_val)[:, 1]
+        candidates.append((roc_auc_score(y_val, probabilities), C, probabilities))
+    _, best_C, best_probabilities = max(candidates, key=lambda result: result[0])
+    return best_C, best_probabilities
+
+
 def fit_logistic(output, model_dir):
     apps, vectors, claim_cols = load_cohorts()
     model_dir.mkdir(parents=True, exist_ok=True)
@@ -115,12 +126,7 @@ def fit_logistic(output, model_dir):
             x_train, x_val, _ = design_matrices(train, val, vectors, claim_cols, features)
             selections = {}
             for target in TARGETS:
-                validation = []
-                for C in C_GRID:
-                    model = logistic(C).fit(x_train, train[target])
-                    scores = model.predict_proba(x_val)[:, 1]
-                    validation.append((roc_auc_score(val[target], scores), C, scores))
-                _, C, scores = max(validation, key=lambda result: result[0])
+                C, scores = select_regularization(x_train, train[target], x_val, val[target])
                 selections[target] = C, scores
                 print(f"{block} {target} {features}: selected C={C}", flush=True)
             del x_train, x_val

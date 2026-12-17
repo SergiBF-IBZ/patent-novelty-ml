@@ -12,7 +12,7 @@ import pandas as pd
 from patent_novelty.evaluation.common import APPS, ROOT, SEED
 from patent_novelty.features.claim_text import first_independent_claim
 from patent_novelty.features.passage_text import CLAIM_SPLIT, terms
-from patent_novelty.models.qwen.prepare import inline_references
+from patent_novelty.models.qwen3.prepare_inputs import inline_references
 
 BASE_TOKENS = 768
 MAX_TOKENS = 1536
@@ -242,7 +242,7 @@ def train(args):
 
 def report(output, baseline):
     from sklearn.metrics import f1_score, roc_auc_score
-    from patent_novelty.models.qwen.metrics import threshold, paired_interval
+    from patent_novelty.models.qwen3.evaluate_predictions import threshold, paired_interval
 
     base = pd.read_parquet(baseline)[["application_number", "p102", "p103"]]
     metrics = []

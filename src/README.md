@@ -8,14 +8,17 @@ All implementation lives in `patent_novelty/`. From the repository root use
 |---|---|
 | `data` | Acquisition, labels, application tables and historical corpora |
 | `features` | Literature measures, claim parsing, embeddings and retrieval inputs |
-| `models/baseline.py` | Controls and the literature-feature ladder |
-| `models/text` | TF-IDF, frozen encoders, MLPs and claims experiments |
-| `models/retrieval` | Corpus expansion and neighborhood models |
-| `models/examiner` | Examiner-history models |
-| `models/qwen` | Prompt preparation, inference, LoRA and metrics |
+| `models/tfidf_logistic.py` | Logistic regression on TF-IDF / SVD text |
+| `models/patentsberta` | Logistic regression and MLPs on frozen PatentSBERTa embeddings |
+| `models/prior_art` | Similarity-feature classifiers, context networks and seed ensembles |
+| `models/tabular` | Literature-feature and examiner-history logistic / MLP models |
+| `models/qwen3` | Frozen-prompt and LoRA Qwen3 classifiers |
 | `evaluation` | Shared preprocessing, validation selection, metrics and robustness |
 | `diagnostics` | Explicitly invoked data and submission audits |
 | `reporting` | Tables, plots and PDF generation from saved outputs |
+
+See the [model index](patent_novelty/models/README.md) for the implemented classifiers
+and the distinction between model code and supporting workflows.
 
 Shared helpers are imported from their owning module, never from notebooks.
 `config.py` resolves the repository root independently of the working directory;

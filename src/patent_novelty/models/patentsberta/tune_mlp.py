@@ -10,8 +10,8 @@ import torch
 from sklearn.metrics import roc_auc_score
 
 from patent_novelty.evaluation.common import N_BOOT, RESULTS, ROOT, SEED
-from patent_novelty.models.text.logistic import TARGETS, design_matrices, load_cohorts, measure, split_block, write_results
-from patent_novelty.models.text.mlp import choose_device, create_network, probabilities, train_network
+from patent_novelty.models.patentsberta.evaluate_logistic import TARGETS, design_matrices, load_cohorts, measure, split_block, write_results
+from patent_novelty.models.patentsberta.train_mlp import choose_device, create_network, probabilities, train_network
 
 FEATURES = "controls_claims_embeddings"
 CONFIGS = {

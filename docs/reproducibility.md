@@ -66,8 +66,10 @@ passing tests), Pyflakes (no findings), package installation, internal-import an
 symbol checks, shell syntax checks, and execution of every results-notebook cell.
 The report rebuilt successfully in the separate report environment. All 52 saved
 CSV files present before cleanup retained identical scientific fields and rows;
-only Qwen provenance column names changed. The six shared evaluation functions
-and first-independent-claim parser match their original function bodies exactly.
+only Qwen provenance column names changed. At that stage, the six shared evaluation functions and first-independent-claim
+parser matched their original function bodies exactly. A subsequent readability
+refactor of logistic and neural training code is documented with numerical
+checks in [model implementation notes](model-code.md).
 
 These checks cover the refactor and saved-output workflow, not full GPU training,
 live API audits or Slurm execution. The original working files were backed up

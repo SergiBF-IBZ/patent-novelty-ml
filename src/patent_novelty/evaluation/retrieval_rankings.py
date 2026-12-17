@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from patent_novelty.models.retrieval.expansion import FIELDS
+from patent_novelty.models.prior_art.corpus_similarity_logistic import FIELDS
 
 
 def fuse(rankings, weights, constant):

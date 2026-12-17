@@ -3,7 +3,7 @@
 import torch
 from torch import nn
 
-from patent_novelty.models.text.training import EMBEDDING_SIZE, make_network
+from patent_novelty.models.patentsberta.train_claims_mlp import EMBEDDING_SIZE, make_network
 
 # Each challenger changes one main choice relative to the reference where possible.
 EXPERIMENTS = {

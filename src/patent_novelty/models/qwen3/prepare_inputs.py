@@ -9,7 +9,7 @@ import pandas as pd
 
 from patent_novelty.evaluation.common import ROOT, SEED
 from patent_novelty.features.claim_text import first_independent_claim
-from patent_novelty.models.retrieval.expansion import FIELDS
+from patent_novelty.models.prior_art.corpus_similarity_logistic import FIELDS
 
 US_ID = re.compile(r"^(?:US)?((?:RE|PP|D)?\d{4,8}|20\d{9})(?:[A-Z]\d{0,2})?$")
 INLINE = re.compile(

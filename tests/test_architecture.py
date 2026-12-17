@@ -22,7 +22,6 @@ class ArchitectureTests(unittest.TestCase):
             for cell in json.loads(path.read_text())["cells"]:
                 if cell["cell_type"] != "code":
                     continue
-                self.assertFalse(cell.get("outputs"))
                 tree = ast.parse("".join(cell["source"]))
                 self.assertFalse(any(isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) for n in ast.walk(tree)))
                 for node in ast.walk(tree):

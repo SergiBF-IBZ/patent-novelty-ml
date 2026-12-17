@@ -11,10 +11,10 @@ from torch.nn.parallel import DistributedDataParallel
 from torch.utils.data import DistributedSampler
 
 from patent_novelty.evaluation.common import SEED
-from patent_novelty.models.text.settings import CONFIGS
-from patent_novelty.models.text.logistic import TARGETS, design_matrices, measure, write_results
-from patent_novelty.models.text.mlp import BATCH_SIZE, MAX_EPOCHS, PATIENCE, create_network, probabilities
-from patent_novelty.models.text.tuning import paired_deltas
+from patent_novelty.models.patentsberta.mlp_configs import CONFIGS
+from patent_novelty.models.patentsberta.evaluate_logistic import TARGETS, design_matrices, measure, write_results
+from patent_novelty.models.patentsberta.train_mlp import BATCH_SIZE, MAX_EPOCHS, PATIENCE, create_network, probabilities
+from patent_novelty.models.patentsberta.tune_mlp import paired_deltas
 
 BLOCK_CONFIG = {"pre": "higher_dropout", "post": "slower"}
 ARCHITECTURES = ("reference", "wide", "separate_branches")
@@ -89,7 +89,9 @@ def fit_network(x_fit, y_fit, x_eval, y_eval, device, architecture, config, *, f
         indices = torch.as_tensor(list(sampler), device=device)
         for batch in indices.split(BATCH_SIZE // world):
             optimizer.zero_grad(set_to_none=True)
-            loss_fn(model(x[batch]), y[batch]).backward()
+            logits = model(x[batch])
+            loss = loss_fn(logits, y[batch])
+            loss.backward()
             optimizer.step()
         if fixed_epochs is None:
             if rank == 0:

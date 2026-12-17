@@ -2,7 +2,7 @@
 
 These experiments originally ran on SCITAS Kuma. The scheduler launch scripts
 have been archived outside the repository; model, encoding and training code
-remain in `src/patent_novelty/models/text/`. The stages below describe the
+remain in `src/patent_novelty/models/patentsberta/`. The stages below describe the
 original experiment protocol. GPU allocation and scheduling are environment-specific.
 
 ## Stage 1. Compare encoder windows

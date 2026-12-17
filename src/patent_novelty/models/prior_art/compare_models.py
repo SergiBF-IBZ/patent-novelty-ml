@@ -12,7 +12,7 @@ from sklearn.metrics import roc_auc_score
 from sklearn.utils.class_weight import compute_sample_weight
 
 from patent_novelty.evaluation.common import BINARY, CATEGORICAL, SEED, load_table, macro_f1, make_model, tune_macro_f1_threshold
-from patent_novelty.models.retrieval.expansion import FIELDS, TARGETS
+from patent_novelty.models.prior_art.corpus_similarity_logistic import FIELDS, TARGETS
 
 BLOCKS = ("pre", "post")
 REFERENCE_MLP = {"pre": "13_residual_fusion", "post": "02_dropout_070"}
@@ -118,7 +118,7 @@ def data(args, rich, neural):
         apps = apps.merge(neighborhoods, on="application_number", validate="one_to_one")
     encoded = None
     if neural:
-        from patent_novelty.models.text.claims import load_encoded_claims
+        from patent_novelty.models.patentsberta.claims_pipeline import load_encoded_claims
 
         apps, first, broad = load_encoded_claims(apps, args.claims, 4)
         encoded = (first, broad)
@@ -263,13 +263,13 @@ def fit_candidate(fit, hold, block, numeric, encoded, output, option, fixed=None
                  for i, target in enumerate(TARGETS)]
         return np.column_stack([prediction for prediction, _ in pairs]), [step for _, step in pairs]
     import torch
-    from patent_novelty.models.text.training import matrices
+    from patent_novelty.models.patentsberta.train_claims_mlp import matrices
 
     x_fit, x_hold, _ = matrices(fit, hold, encoded, numeric)
     y_fit, y_hold = fit[list(TARGETS)].to_numpy(), hold[list(TARGETS)].to_numpy()
     if option.family == "mlp":
-        from patent_novelty.models.text.selection import fit_neural
-        from patent_novelty.models.text.architectures import EXPERIMENTS
+        from patent_novelty.models.patentsberta.select_claims_mlp import fit_neural
+        from patent_novelty.models.patentsberta.mlp_architectures import EXPERIMENTS
 
         steps, predictions = fit_neural(x_fit, y_fit, x_hold, y_hold, block, EXPERIMENTS[REFERENCE_MLP[block]],
                                         torch.device("cuda"), int(fixed[0]) if fixed else None)

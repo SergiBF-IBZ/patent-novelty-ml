@@ -17,7 +17,7 @@ Models compared on the same test years (logistic regression, same controls as ev
     controls + claims          the invention side
     controls + examiner        the examiner side
     controls + claims + examiner
-Usage: python -m patent_novelty.models.examiner.logistic
+Usage: python -m patent_novelty.models.tabular.examiner_logistic
 Output: results/results_examiner.csv
 """
 

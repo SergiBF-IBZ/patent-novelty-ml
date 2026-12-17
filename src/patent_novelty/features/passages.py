@@ -17,8 +17,8 @@ from patent_novelty.evaluation.common import ROOT, SEED, load_table, macro_f1, t
 from patent_novelty.features.claim_text import first_independent_claim
 from patent_novelty.evaluation.retrieval_rankings import fuse
 from patent_novelty.features.passage_text import SENTENCES, terms
-from patent_novelty.models.retrieval.expansion import FIELDS, search
-from patent_novelty.models.retrieval.sweep import Option, split, tabular, write
+from patent_novelty.models.prior_art.corpus_similarity_logistic import FIELDS, search
+from patent_novelty.models.prior_art.compare_models import Option, split, tabular, write
 
 SIZES = {"train": 5500, "val": 2000, "test": 2500}
 WORKERS = 8

@@ -14,10 +14,10 @@ from sklearn.metrics import roc_auc_score
 
 from patent_novelty.features.claim_text import load_encoder, joint_text, encode
 from patent_novelty.evaluation.common import RESULTS, ROOT, SEED
-from patent_novelty.models.text.settings import CONFIGS
-from patent_novelty.models.text.logistic import TARGETS, design_matrices, load_cohorts, logistic, measure, write_results
-from patent_novelty.models.text.mlp import choose_device, train_network
-from patent_novelty.models.text.tuning import paired_deltas
+from patent_novelty.models.patentsberta.mlp_configs import CONFIGS
+from patent_novelty.models.patentsberta.evaluate_logistic import TARGETS, design_matrices, load_cohorts, logistic, measure, write_results
+from patent_novelty.models.patentsberta.train_mlp import choose_device, train_network
+from patent_novelty.models.patentsberta.tune_mlp import paired_deltas
 
 VECTORS = ROOT / "data" / "vectors"
 SAMPLE_COUNTS = {"train": 2000, "val": 750, "test": 1250}

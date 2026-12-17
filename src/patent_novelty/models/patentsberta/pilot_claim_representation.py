@@ -11,9 +11,9 @@ from sklearn.metrics import roc_auc_score
 from patent_novelty.features.claim_text import first_independent_claim
 from patent_novelty.features.embeddings import build_patentsberta
 from patent_novelty.evaluation.common import RESULTS, ROOT, SEED
-from patent_novelty.models.text.logistic import TARGETS, design_matrices, load_cohorts, logistic, measure, write_results
-from patent_novelty.models.text.mlp import choose_device, train_network
-from patent_novelty.models.text.tuning import paired_deltas
+from patent_novelty.models.patentsberta.evaluate_logistic import TARGETS, design_matrices, load_cohorts, logistic, measure, write_results
+from patent_novelty.models.patentsberta.train_mlp import choose_device, train_network
+from patent_novelty.models.patentsberta.tune_mlp import paired_deltas
 
 DEPENDENCY = re.compile(r"\b(?:claims?|cl\.)\s+(?:nos?\.\s*)?\d|\b(?:preceding|previous|foregoing) claims?\b", re.I)
 FEATURES = ("title_abstract", "first_independent_claim", "both")

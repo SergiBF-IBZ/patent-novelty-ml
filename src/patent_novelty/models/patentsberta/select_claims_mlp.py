@@ -17,13 +17,13 @@ from sklearn.utils.class_weight import compute_sample_weight
 from torch import nn
 
 from patent_novelty.evaluation.common import SEED
-from patent_novelty.models.text.settings import CONFIGS
-from patent_novelty.models.text.logistic import TARGETS, load_cohorts, measure, split_block, write_results
-from patent_novelty.models.text.mlp import choose_device, probabilities
-from patent_novelty.models.text.claims import load_encoded_claims
-from patent_novelty.models.text.architectures import EXPERIMENTS, create
-from patent_novelty.models.text.training import BLOCK_CONFIG, EMBEDDING_SIZE, matrices
-from patent_novelty.models.text.tuning import paired_deltas
+from patent_novelty.models.patentsberta.mlp_configs import CONFIGS
+from patent_novelty.models.patentsberta.evaluate_logistic import TARGETS, load_cohorts, measure, split_block, write_results
+from patent_novelty.models.patentsberta.train_mlp import choose_device, probabilities
+from patent_novelty.models.patentsberta.claims_pipeline import load_encoded_claims
+from patent_novelty.models.patentsberta.mlp_architectures import EXPERIMENTS, create
+from patent_novelty.models.patentsberta.train_claims_mlp import BLOCK_CONFIG, EMBEDDING_SIZE, matrices
+from patent_novelty.models.patentsberta.tune_mlp import paired_deltas
 
 REFERENCE = "00_reference"
 COHORTS = ("pre", "post")

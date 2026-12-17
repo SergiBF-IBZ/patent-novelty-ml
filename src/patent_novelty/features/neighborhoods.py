@@ -8,7 +8,7 @@ import pandas as pd
 import torch
 
 from patent_novelty.evaluation.common import ROOT
-from patent_novelty.models.retrieval.expansion import FIELDS, date_codes, search
+from patent_novelty.models.prior_art.corpus_similarity_logistic import FIELDS, date_codes, search
 
 K = 100
 VIEWS = ("title_hupd", "title_expanded", "title_added", "claim_expanded",
