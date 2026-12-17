@@ -73,6 +73,16 @@ post-AIA); including them changes AUC by at most 0.007. We stop at 2016 because
 is not a final refusal, and an application without an observed action has an
 unknown outcome.
 
+\textbf{Comparability of the years.} Applications are similar across splits: a
+classifier that tries to tell any two splits apart from field, entity size,
+continuation, foreign priority and claim counts reaches only 0.52--0.59 AUC.
+Examination changes more: the median time to first action falls from 857 days
+(2008) to 463 (2016), and \snov{} rates drift down within both periods (57\% to
+51\% pre-AIA, 48\% to 44\% post-AIA), which the rising share of continuations
+explains only in small part. Label coverage is 52--72\% of in-scope pre-AIA
+applications against 86--87\% post-AIA, so the pre-AIA labelled sample is a
+selected subset. These shifts are one more reason to test on later years.
+
 \subsection{Chronology, models and metrics}
 The America Invents Act (AIA) changed what counts as prior art from 16 March
 2013, so we fit each period separately. Pre-AIA trains on 2008--2010, validates
@@ -227,8 +237,9 @@ between examiners. This fits the legal standards: anticipation asks whether one
 document discloses the claim, a fairly objective test, while obviousness leaves
 room for judgment. The substitution pattern points the same way.
 
-\textbf{Limitations.} Labels cover only first actions, and the two label sources
-differ slightly for \snov. Three fields are studied. Our prior-art pool misses
+\textbf{Limitations.} Labels cover only first actions, the two label sources
+differ slightly for \snov, and \snov{} rates drift over time, which affects
+calibration and thresholds more than ranking. Three fields are studied. Our prior-art pool misses
 older, foreign and non-patent documents, and retrieval finds few of the
 references examiners cite, so weak retrieval gains do not show that prior art is
 uninformative. Half of the examiners have fewer than seven training cases; their
