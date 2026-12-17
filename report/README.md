@@ -3,8 +3,7 @@
 Read **[report.pdf](report.pdf)**. Edit **[main.tex](main.tex)**.
 The main text is limited to four pages; ethics, references and appendices follow.
 The literature-measure results, matched boosted-tree comparison and within-field
-analysis are included. Final team review and the submission checks below remain
-outstanding.
+analysis are included.
 
 ## Build from saved results
 
@@ -57,14 +56,4 @@ signs, effect sizes, uncertainty and field differences alongside the adaptations
 of the original measures. Combined predictive gains cannot be assigned to a
 single measure family without additional ablations.
 
-## Before submission
-
-1. Check that the documentation and saved result sources match the final report.
-2. Keep the [Qwen verification scope](../results/README.md#qwen-verification) explicit: local metrics exports are checked, but raw predictions were unavailable for independent rescoring.
-3. Include the team OneDrive/SharePoint link in the final handoff; verify grader access and required files using [the data guide](../src/patent_novelty/data/README.md#raw-data-and-preparation). Test the core pipeline in its documented environment. A second data upload is unnecessary; checksums are recommended for exact-version verification.
-4. Have all authors review the scientific claims, author details and AI-use disclosure.
-5. Freeze the approved repository commit and fill `submission.json` with its URL.
-6. Run `python run.py check --strict`, rebuild and inspect the final PDF.
-
 The course requires the submission URL to identify an exact commit, not `main`.
-No changes have been committed or pushed by the report-generation workflow.
