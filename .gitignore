@@ -20,9 +20,9 @@ env/
 .pypirc
 
 # Local datasets, checkpoints and sample bundles
-data/
-data_sample/
-data_sample.zip
+/data/
+/data_sample/
+/data_sample.zip
 
 # Notebook/editor/OS clutter
 .ipynb_checkpoints/
