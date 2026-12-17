@@ -26,7 +26,7 @@ Preprocessing follows Section 2.1 of the paper:
   - n-grams are consecutive tokens after cleaning
 Not replicated: the paper's manual list of 32,255 common words (not
 published with the scores) and the removal of words that appear in only one
-patent (it needs future documents). See docs/decisions.md.
+patent (it needs future documents). See README.md#experimental-protocol.
 
 Comparison pool: HUPD applications with extracted text (data/text/text_YYYY.parquet,
 produced by src/patent_novelty/data/text.py).

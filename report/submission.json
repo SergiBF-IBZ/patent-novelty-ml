@@ -7,5 +7,5 @@
   "authors_reviewed_report_and_ai_disclosure": false,
   "cpu_training_environment_verified": true,
   "gpu_training_environment_verified": false,
-  "training_verification_note": "See docs/training-environment.md; CPU installation/tests and sampled training checked, GPU retraining not verified."
+  "training_verification_note": "See README.md#verification-scope; CPU installation/tests and sampled training checked, GPU retraining not verified."
 }

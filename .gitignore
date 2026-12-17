@@ -33,3 +33,7 @@ env/
 # Rebuildable report intermediates
 report/.build/
 *.log
+
+# Local documentation and result notebooks (not submitted)
+/docs/
+/notebooks/

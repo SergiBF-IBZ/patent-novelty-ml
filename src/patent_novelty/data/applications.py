@@ -9,7 +9,7 @@ Output : data/processed/applications.parquet
          y102, y103, parse_flag, label_source, first_action_date,
          examiner_id, art_unit, small_entity, continuation, foreign
 
-Design (docs/decisions.md):
+Design (README.md#experimental-protocol):
 - block "pre" : filed 2008-01-01 to 2013-03-15 -> labels from the Research Dataset
   train 2008-2010, val 2011, test 2012-01-01 to 2013-03-15
 - block "post": filed 2013-03-16 to 2016-12-31 -> labels from the API

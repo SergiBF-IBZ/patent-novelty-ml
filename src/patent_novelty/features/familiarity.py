@@ -20,7 +20,7 @@ Scores (all on log(x + 1)):
   - n_subclasses               = number of distinct 4-character IPC subclasses
 
 Applications with fewer than 2 subclasses get NaN for the log scores.
-See docs/decisions.md for every difference from Fleming (2001).
+See README.md#experimental-protocol for every difference from Fleming (2001).
 
 Comparison pool: PatentsView granted US patents with IPC classifications at
 grant and filing dates 1976-2016; only patents filed strictly before the

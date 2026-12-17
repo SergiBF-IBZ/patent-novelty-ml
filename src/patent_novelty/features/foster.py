@@ -32,7 +32,7 @@ distinct subclasses:
                    Sorenson 2004).
 
 Scope: applications whose main IPC subclass is G06F, H01L or A61K, filed
-2008-2016 (the project scope). All choices are documented in docs/decisions.md.
+2008-2016 (the project scope). All choices are documented in README.md#experimental-protocol.
 
 Usage (from the repository root):
     python -m patent_novelty.features.foster

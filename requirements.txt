@@ -1,4 +1,4 @@
-# Python 3.12 CPU environment. See docs/training-environment.md for verification scope.
+# Python 3.12 CPU environment. See README.md#verification-scope for verification scope.
 # CUDA/distributed and Qwen/LoRA training still require cluster-specific verification.
 -r requirements-cpu.txt
 matplotlib==3.10.0
@@ -6,4 +6,3 @@ nltk==3.9.1
 filelock==3.13.1
 pyUSPTO==0.6.2
 transformers==5.3.0
-jupyter                 # notebooks only

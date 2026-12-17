@@ -50,7 +50,7 @@ Individual-family rows include controls but not claim statistics; they are not
 matched ablations of each family beyond claims. The main table also includes
 matched boosted trees with and without all literature measures. Their saved
 outputs, regeneration commands and within-field evaluation are documented in
-[the literature-tree guide](../docs/literature-trees.md).
+[the literature-tree guide](../src/patent_novelty/models/README.md#literature-feature-tree-check).
 
 Association estimates and predictive AUC answer different questions. Interpret
 signs, effect sizes, uncertainty and field differences alongside the adaptations
@@ -60,8 +60,8 @@ single measure family without additional ablations.
 ## Before submission
 
 1. Check that the documentation and saved result sources match the final report.
-2. Keep the [Qwen verification scope](../docs/qwen-evidence.md) explicit: local metrics exports are checked, but raw predictions were unavailable for independent rescoring.
-3. Include the team OneDrive/SharePoint link in the final handoff; verify grader access and required files using [the data guide](../docs/data.md). Test the core pipeline in its documented environment. A second data upload is unnecessary; checksums are recommended for exact-version verification.
+2. Keep the [Qwen verification scope](../results/README.md#qwen-verification) explicit: local metrics exports are checked, but raw predictions were unavailable for independent rescoring.
+3. Include the team OneDrive/SharePoint link in the final handoff; verify grader access and required files using [the data guide](../README.md#raw-data-and-preparation). Test the core pipeline in its documented environment. A second data upload is unnecessary; checksums are recommended for exact-version verification.
 4. Have all authors review the scientific claims, author details and AI-use disclosure.
 5. Freeze the approved repository commit and fill `submission.json` with its URL.
 6. Run `python run.py check --strict`, rebuild and inspect the final PDF.
