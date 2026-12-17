@@ -86,7 +86,7 @@ Run these commands from the repository root. This guide uses the frozen PatentSB
 | `data/vectors/patentsberta.npy` | 816,983 rows × 768 dimensions, NumPy `float32` | 2,509,771,904 bytes |
 | `data/vectors/patentsberta_ids.parquet` | Row-aligned `application_number`, `filing_date`, and `field` | 4,231,348 bytes |
 
-Together they take **2.514 GB** (2.341 GiB). The finished pair exists in Jules's checkout and in `/home/jsilvest/patent-novelty-ml/data/vectors/` on SCITAS Kuma. Jules's Kuma folder is private. Ask Jules for an authorized team copy, or regenerate the pair below from the inputs in the [data guide](../../../README.md#raw-data-and-preparation). Keep both files together under the Git-ignored `data/` directory.
+Together they take **2.514 GB** (2.341 GiB). The finished pair exists in Jules's checkout and in `/home/jsilvest/patent-novelty-ml/data/vectors/` on SCITAS Kuma. Jules's Kuma folder is private. Ask Jules for an authorized team copy, or regenerate the pair below from the inputs in the [data guide](../data/README.md#raw-data-and-preparation). Keep both files together under the Git-ignored `data/` directory.
 
 To copy from a SCITAS directory that your own account can read, substitute your Gaspar username and the path to that copy:
 
@@ -351,3 +351,67 @@ multi-GPU rerun will recover the published scores. The original data, preprocess
 GPU environment and run settings are still needed for that claim.
 
 </details>
+
+## Ensemble reproduction
+
+The main-table claims ensemble is `context_no_prior_art` in the three-seed
+workflow. It is not the earlier `claims-select` architecture pilot.
+All four variants use seeds 10, 37 and 81 and the same chronological cohorts.
+
+Prepare these directories before running (substitute their real paths):
+
+- `--claims`: encoder output containing `rank-0.complete` through
+  `rank-3.complete` and the corresponding `rank-*-*-*.npz` shards. The retrieval
+  loader expects the original four-worker encoding layout.
+- `--banks`: `prior_art_hupd.parquet` and `prior_art_expanded.parquet`.
+- `--output`: existing `A61K/`, `G06F/`, `H01L/` neighborhood directories,
+  each containing `features.parquet` and the `.npy` context arrays consumed by
+  `context_data` in `prior_art/compare_models.py`. This is both an input-cache
+  directory and the destination for new predictions and metrics.
+
+Using a compatible GPU environment, run sequentially or schedule each lane:
+
+```sh
+for lane in 0 1 2 3 4 5; do
+  SLURM_ARRAY_TASK_ID="$lane" python run.py retrieval-ensemble replicate \
+    --banks /path/to/banks --claims /path/to/claims --output /path/to/neighborhoods || break
+done
+python run.py retrieval-ensemble aggregate \
+  --banks /path/to/banks --claims /path/to/claims --output /path/to/neighborhoods
+```
+
+The lane selects the cohort and seed; it does not allocate GPUs. Aggregate only
+once all six runs succeed. The aggregate writes `final_seed_ensembles.csv` and
+`seed_paired.csv` in the output directory. Match these to the archived rows in
+`results/results_prior_art_sweep_test.csv` and
+`results/results_additional_paired.csv`. The compact report export uses the
+no-context ensemble and validation-selected context, separately per target and
+period. `results/results_report_table.csv` records the compact source selection.
+Existing archived CSVs are not automatically replaced by this training recipe.
+
+This documents the retained workflow, not a newly verified GPU rerun. Full cache
+regeneration uses the corpus, neighborhoods and claims encoding commands; these
+large prepared dependencies are not bundled in Git.
+
+## Main-table reproduction map
+
+All commands run from the repository root. Every model needs
+`data/processed/applications.parquet`. The source-row selectors and exact test
+cohorts are recorded in [results_report_table.csv](../../../results/results_report_table.csv).
+
+| Report rows | Command or sequence | Additional inputs under `data/` | Saved result in `results/` |
+|---|---|---|---|
+| Constant, controls, controls + claims | `python run.py baseline --features claims_basic` | `features/claims_basic.parquet` | `results_controls_claims_basic.csv` |
+| Individual literature families and combined features | `python run.py baseline --features claims_basic familiarity foster new_words` | All four feature Parquets | `results_controls_claims_basic_familiarity_foster_new_words.csv` |
+| Both boosted-tree arms | `python run.py literature-trees` | All four feature Parquets | `results_literature_trees.csv` |
+| Title/abstract logistic regression | `python run.py text-logistic` | Claim features and both `vectors/patentsberta*` files | `results_patentsberta_logistic.csv` |
+| Tuned title/abstract MLP | `text-logistic`, then `text-mlp --device cpu`, then `text-tune --device cpu` (each via `python run.py`) | Same inputs; first two stages create comparison checkpoints | `results_patentsberta_tuned.csv` |
+| Examiner logistic regression | `python run.py examiner` | Claim features; examiner/art-unit columns in applications | `results_examiner.csv` |
+| Examiner MLP | `python run.py examiner-neural` | Same examiner inputs | `results_neural.csv` |
+| Claims and context ensembles | `retrieval-ensemble replicate` for six cohort/seed combinations, then `retrieval-ensemble aggregate`; see [prepared-input recipe](README.md#ensemble-reproduction) | Four-worker claims shards, prior-art banks and per-field neighborhood caches | Run-directory `final_seed_ensembles.csv` and `seed_paired.csv`; report exports: `results_additional_summary.csv` |
+
+The ensemble recipe requires prepared caches, not just the basic OneDrive files.
+Their presence in the shared folder and full GPU execution have not been verified.
+The [results index](../../../results/README.md#evaluation-evidence) presents saved paired
+uncertainty, seed variability, literature-feature coverage and learning curves.
+CPU installation and fitting checks are described [below](../../../README.md#verification-scope).

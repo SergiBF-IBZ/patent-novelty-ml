@@ -165,3 +165,127 @@ not changed. Exact yearly summaries and standardized differences are exported
 alongside the AUCs so readers can inspect the underlying shifts.
 
 </details>
+
+## Evaluation evidence
+
+These summaries use saved experiment exports; they do not add experiments or
+change the report. Bootstrap intervals resample test applications with models
+held fixed. They do not include training-seed variability, hyperparameter-search
+uncertainty, repeated inspection of test results, or dependence among related
+patent applications. Seed variability is reported separately below.
+
+### Paired differences in test ROC-AUC
+
+Positive differences favor the challenger. Comparisons use matching test rows
+within each workflow, not a common cohort across all workflows. Values are rounded
+to four decimals; source CSV precision is retained.
+
+| Challenger minus reference | Period | Target | AUC difference | 95% paired interval |
+|---|---|---|---:|---|
+| Literature trees − basic trees | pre | §102 | 0.0037 | [0.0022, 0.0051] |
+| Literature trees − basic trees | pre | §103 | 0.0106 | [0.0075, 0.0138] |
+| Literature trees − basic trees | post | §102 | 0.0057 | [0.0043, 0.0070] |
+| Literature trees − basic trees | post | §103 | 0.0094 | [0.0069, 0.0117] |
+| Tuned text MLP − text logistic | pre | §102 | 0.0125 | [0.0107, 0.0144] |
+| Tuned text MLP − text logistic | pre | §103 | 0.0048 | [0.0029, 0.0068] |
+| Tuned text MLP − text logistic | post | §102 | 0.0051 | [0.0034, 0.0070] |
+| Tuned text MLP − text logistic | post | §103 | 0.0077 | [0.0058, 0.0099] |
+| Attention context ensemble − claims ensemble | pre | §103 | 0.0049 | [0.0036, 0.0063] |
+| Attention context ensemble − claims ensemble | post | §103 | 0.0059 | [0.0041, 0.0079] |
+
+Sources: [literature trees](results_literature_trees_paired.csv),
+[text MLP](results_patentsberta_paired_auc.csv),
+[ensembles](results_additional_paired.csv). Bootstrap draws: 400, 1,000 and 700,
+respectively. Attention also adds similarity features, so its effect is not isolated.
+The saved attention-versus-claims interval is not an interval for the different
+centroid model selected for §102; no such interval is inferred here.
+
+### Variation across training seeds
+
+Mean ± sample standard deviation (`ddof=1`) of individual test AUCs for seeds
+10, 37 and 81. These are not ensemble AUCs or confidence intervals. All seeds
+use the same train/validation/test cohorts; this is not repeated-split validation.
+
+| Model | Period | Target | Individual-seed mean ± SD |
+|---|---|---|---|
+| Attention context | post | §102 | 0.6845 ± 0.0015 |
+| Attention context | post | §103 | 0.6837 ± 0.0012 |
+| Attention context | pre | §102 | 0.6657 ± 0.0026 |
+| Attention context | pre | §103 | 0.6808 ± 0.0005 |
+| Claims | post | §102 | 0.6828 ± 0.0018 |
+| Claims | post | §103 | 0.6786 ± 0.0005 |
+| Claims | pre | §102 | 0.6654 ± 0.0016 |
+| Claims | pre | §103 | 0.6764 ± 0.0008 |
+
+Source: [archived per-seed results](results_prior_art_sweep_test.csv). To reproduce,
+filter `source_file` to `replicates_*.csv`, group by `name`, `block`, `target`, and
+compute the mean and sample SD of `test_auc` for the three seeds. Averaging
+predictions before scoring produces the separate ensemble values in the report.
+Three seeds provide a limited description of training variability.
+
+### Literature-feature coverage
+
+Coverage is measured on the training cohorts used for association analyses,
+not all applications or the test cohorts. Denominators are 121,714 pre-AIA and
+101,743 post-AIA applications.
+
+| Measures | Pre-AIA available | Post-AIA available |
+|---|---:|---:|
+| Familiarity (all four variants) | 28.4% (34,512) | 16.1% (16,355) |
+| Foster atypicality | 28.4% (34,512) | 16.1% (16,355) |
+| Other Foster measures; new-word counts | 100.0% (121,714) | 100.0% (101,743) |
+
+Source: [replication associations](results_replication_associations.csv).
+Pair-based measures are undefined when fewer than two subclasses are available.
+Prediction pipelines median-impute numeric features and add missingness indicators;
+association regressions use available values. Thus, pooled predictive value may
+reflect both measure values and availability. Low coverage limits interpretation
+of weak pooled gains; it does not demonstrate that the original measure is
+intrinsically uninformative. No missingness-only or preprocessing-step ablation
+has been established by these results.
+
+### Existing learning-curve evidence
+
+Validation AUC as the training subset grows from 25% to 100%, with the validation
+cohort fixed. These historical neural configurations are `higher_dropout` (pre)
+and `slower` (post), not a new evaluation of every final reported model.
+
+| Model | Period | Target | 25% training | 100% training |
+|---|---|---|---:|---:|
+| logistic | post | §102 | 0.6368 | 0.6498 |
+| logistic | post | §103 | 0.6422 | 0.6527 |
+| logistic | pre | §102 | 0.6217 | 0.6321 |
+| logistic | pre | §103 | 0.6556 | 0.6640 |
+| neural | post | §102 | 0.6294 | 0.6521 |
+| neural | post | §103 | 0.6398 | 0.6586 |
+| neural | pre | §102 | 0.6197 | 0.6391 |
+| neural | pre | §103 | 0.6550 | 0.6684 |
+
+Source: [learning curves](results_learning_curves.csv), which also retains the
+50% and 75% points. The saved export does not contain comparable training AUCs;
+these results show sensitivity to training-set size, not a measured
+train–validation generalization gap. The historical learning-curve runner is not
+retained, so this is archived diagnostic evidence rather than a documented new run.
+
+### Limits of model comparisons
+
+TF-IDF logistic regression fixes C=1 while embedding logistic regression tunes C.
+Claims models also change architecture and cohort. Those comparisons do not
+isolate the representation's effect. The matched literature-tree comparison is
+a stronger feature ablation: classifier family, selection procedure and test
+applications match. No additional tuning or retraining was performed for this note.
+
+## CPU verification details
+
+The clean Python 3.12 CPU environment passed `pip check` and all 18 tests.
+Baseline, literature-tree and examiner-MLP workflows also completed on a 2% sample;
+sample runs check execution, not full-cohort scores. A full-cohort baseline rerun
+matched all 12 saved rows in AUC, intervals, counts and base rates at stored precision.
+One pre-AIA controls-only regularization choice differed (C=0.1 versus 1.0), so
+this is score agreement, not identical fitted parameters.
+
+Environment details and baseline verification are preserved in
+`results/provenance/training_environment.json` and
+`results/provenance/cpu_baseline_verification.csv`. Full GPU retraining remains
+unverified. Qwen metrics were checked against saved exports, not rescored from
+raw predictions; see [Qwen verification](README.md#qwen-verification).

@@ -271,7 +271,10 @@ measures), a claim's relation to earlier documents (text and retrieval), and an
 examiner's recorded decision (the labels). The literature measures provide limited predictive information about
 recorded decisions, while text and retrieval provide moderate information. Our adapted literature
 measures are therefore limited proxies for these rejection outcomes, with
-relationships that vary by field. In pre-AIA computing (G06F), \sobs{} is
+relationships that vary by field. Familiarity and Foster atypicality are
+available for only 28\% of pre-AIA and 16\% of post-AIA training applications,
+which limits interpretation of their pooled predictive contribution.
+In pre-AIA computing (G06F), \sobs{} is
 raised less often when \snov{} is also raised (0.63 versus 0.86 when it is
 absent); this association does not establish substitution between grounds.
 
@@ -491,6 +494,11 @@ The examiner MLP compares hidden layers $(16)$, $(64)$, $(32,16)$ with L2
 regularization $10^{-4}$ or $10^{-2}$; $(64)$ with $10^{-2}$ is selected in both
 periods.
 
+
+Across three training seeds, individual-model test AUC sample standard
+deviations range from 0.0005 to 0.0026 for the claims and attention-context
+models. Bootstrap intervals quantify test-sample uncertainty conditional on
+fitted models.
 
 \input{tables/experiment_overview.tex}
 
