@@ -39,6 +39,7 @@ COMMANDS = {
     'examiner': ('models.tabular.examiner_logistic', 'Evaluate examiner-history models'),
     'examiner-neural': ('models.tabular.examiner_mlp', 'Evaluate examiner-feature MLPs with binary or joint outcomes'),
     'reliability': ('evaluation.examiner_reliability', 'Check examiner split-half reliability'),
+    'deciles': ('evaluation.deciles', 'Report observed rejection rates across ten predicted-risk groups'),
     'stability': ('evaluation.stability', 'Run temporal and parsing-flag sensitivity checks'),
     'qwen-prepare': ('models.qwen3.prepare_inputs', 'Prepare Qwen filing/reference inputs'),
     'qwen-evaluate': ('models.qwen3.prompt_classifier', 'Evaluate the frozen Qwen3 prompt classifier'),

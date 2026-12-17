@@ -16,6 +16,17 @@ class SharedTests(unittest.TestCase):
         self.assertEqual(first_independent_claim("1. (canceled)\n2. A novel device."), "A novel device.")
         self.assertIsNone(first_independent_claim("2. A device."))
 
+    def test_decile_rates_and_tied_risk_scores(self):
+        import pandas as pd
+        from patent_novelty.evaluation.deciles import decile_rates
+        labels = pd.Series([0, 0, 1, 1] * 5, index=range(50, 70))
+        increasing_risk = pd.Series(range(20), index=labels.index)
+        expected = [0., 1.] * 5
+        np.testing.assert_array_equal(decile_rates(labels, increasing_risk), expected)
+        # Equal scores retain application order, as in the original analysis.
+        tied_risk = pd.Series(0., index=labels.index)
+        np.testing.assert_array_equal(decile_rates(labels, tied_risk), expected)
+
     def test_threshold_matches_exhaustive_validation(self):
         rng = np.random.default_rng(42)
         y = rng.integers(0, 2, 100)

@@ -24,3 +24,22 @@ Regenerate only the compact exports with
 blank Qwen metrics mean unavailable in the selected snapshot, not zero. LoRA
 `delta_auc` and its interval compare references minus filing-only. Original
 source CSVs and notebook snapshots remain the audit trail.
+
+## Deciles and year comparability
+
+`python run.py deciles` reproduces `results_deciles.csv`: observed test rejection
+rates in ten equally sized predicted-risk groups. The restored implementation
+matches all 80 previously saved rows at their stored precision.
+
+`python run.py audit-years` reproduces the `year_comparability_*.csv` files:
+
+| File suffix | Evidence |
+|---|---|
+| `auc` | All 24 split-classification comparisons, from five-fold predictions |
+| `by_period` | Yearly characteristics, rejection rates, delay and usable-label coverage |
+| `by_split` | Cohort/split counts and rejection rates |
+| `smd` | Standardized differences between training and test populations |
+| `continuation` | Descriptive contribution of continuation mix, using fixed 2008 or 2016 rates |
+
+See [verification and interpretation](../docs/diagnostic-evidence.md) for the
+exact report claims, methodological limits and run provenance.

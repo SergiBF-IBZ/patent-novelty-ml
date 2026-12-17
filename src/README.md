@@ -13,7 +13,7 @@ All implementation lives in `patent_novelty/`. From the repository root use
 | `models/prior_art` | Similarity-feature classifiers, context networks and seed ensembles |
 | `models/tabular` | Literature-feature and examiner-history logistic / MLP models |
 | `models/qwen3` | Frozen-prompt and LoRA Qwen3 classifiers |
-| `evaluation` | Shared preprocessing, validation selection, metrics and robustness |
+| `evaluation` | Shared preprocessing, validation selection, metrics, deciles and robustness |
 | `diagnostics` | Explicitly invoked data and submission audits |
 | `reporting` | Tables, plots and PDF generation from saved outputs |
 

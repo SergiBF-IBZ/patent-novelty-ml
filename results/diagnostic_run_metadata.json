@@ -1,0 +1,70 @@
+{
+  "run_utc": "2026-12-17T08:46:46.280908+00:00",
+  "versions": {
+    "python": "3.12.7",
+    "numpy": "1.26.4",
+    "pandas": "2.2.2",
+    "scikit_learn": "1.6.1",
+    "scipy": "1.13.1"
+  },
+  "inputs": {
+    "data/processed/applications.parquet": {
+      "bytes": 5449038,
+      "sha256": "6856f865170e6e07b8985395f21a594942074597ff8ea90b4fa743df2766d4b7"
+    },
+    "data/features/claims_basic.parquet": {
+      "bytes": 7956391,
+      "sha256": "8c26c931e51204a2a528c189c2b372fd4ad7e2582c20b35889e28124280439f4"
+    },
+    "data/raw/hupd_metadata_2022-02-22.feather": {
+      "bytes": 988373410,
+      "sha256": "0e0dd36ae1608aa44a09da82b8d7b736f447aa2e9198d971153534047e9905ae"
+    }
+  },
+  "deciles": {
+    "source": "bebe0eb:src/deciles.py",
+    "command": "python -B run.py deciles",
+    "saved_rows": 80,
+    "max_absolute_difference_at_saved_precision": 0.0,
+    "native_threads": 2
+  },
+  "year_comparability": {
+    "command": "python -B run.py audit-years",
+    "folds": 5,
+    "shuffle": true,
+    "seed": 42,
+    "native_threads": 4,
+    "imputation": "Original notebook block-wide medians; not fitted within each fold.",
+    "row_filter": "Unflagged labeled applications; split classifiers also require observed first-action delay."
+  },
+  "outputs": {
+    "results/results_deciles.csv": {
+      "rows": 80,
+      "sha256": "1af06c2484bef40d560909d676ab70a0d895e98e746a41ca9a06546198966360"
+    },
+    "results/year_comparability_auc.csv": {
+      "rows": 24,
+      "sha256": "d1fe91c81e2adde1b373c3591f6456b2dcab25f4921567fa7c40eb079f115df1"
+    },
+    "results/year_comparability_by_period.csv": {
+      "rows": 10,
+      "sha256": "4a847b4ee6cab4a81f137fde57cdb0837bb5fc9f3949bf22b02654888544c4ea"
+    },
+    "results/year_comparability_by_split.csv": {
+      "rows": 6,
+      "sha256": "dcf2aeb922530cd583f340d612c5aec7f59eee77c9709ba5c5914c56eca1c2d8"
+    },
+    "results/year_comparability_continuation.csv": {
+      "rows": 2,
+      "sha256": "7bd570fd0cdb37f52cf0fe0d879051085542f0e27f5e9cbb9d33398a733ef197"
+    },
+    "results/year_comparability_smd.csv": {
+      "rows": 11,
+      "sha256": "edce3225876687a5bb1e09b03ebc1daaae905120a4d44e395da37564e24a96dd"
+    }
+  },
+  "code_sha256": {
+    "src/patent_novelty/evaluation/deciles.py": "aba80e1ae7ed9f0175b6d280c21b43829464c550e57e123cc9993f49e17d365e",
+    "src/patent_novelty/diagnostics/year_comparability.py": "cbfad4d48ae92c5b5c85105ad2ec6d5b7bf9d918fa2896e13de8f538ed29672f"
+  }
+}

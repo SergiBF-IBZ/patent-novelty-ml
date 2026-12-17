@@ -1,11 +1,19 @@
-"""10_year_comparability audit migrated from notebook code. Requires the original local data inputs."""
+"""Audit split distinguishability, rejection rates, examination delay and label coverage.
+
+Reproduces the original notebook protocol. Applicant-mix imputation uses block-wide
+medians; this diagnostic is not the predictive evaluation pipeline.
+"""
 
 from patent_novelty.config import ROOT
 
 def main():
     import argparse
-    argparse.ArgumentParser(description=__doc__).parse_args()
-    (ROOT / "results" / "diagnostics").mkdir(parents=True, exist_ok=True)
+    from pathlib import Path
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output-dir", type=Path, default=ROOT / "results")
+    parser.add_argument("--plot", action="store_true", help="also write the diagnostic figure")
+    args = parser.parse_args()
+    args.output_dir.mkdir(parents=True, exist_ok=True)
 
     import matplotlib.pyplot as plt
     import numpy as np
@@ -73,6 +81,33 @@ def main():
     pct = ["rej_102", "rej_103", "G06F", "H01L", "A61K", "small", "continuation", "foreign", "claims_unparsed"]
     table[pct] = table[pct] * 100
     table = table.join(coverage)
+    table["eligible_n"] = meta.groupby("period").size()
+    table.to_csv(args.output_dir / "year_comparability_by_period.csv", index_label="period")
+    split_summary = apps.groupby(["block", "split"]).agg(
+        n=("y102", "size"), rejection_102=("y102", "mean"),
+        rejection_103=("y103", "mean"), continuation_share=("continuation", "mean"),
+        median_days_to_first_action=("days_to_first_action", "median"))
+    split_summary.to_csv(args.output_dir / "year_comparability_by_split.csv")
+    # Descriptive standardization: change only continuation mix, keeping rates fixed.
+    early = apps.loc[apps.period.eq("2008")]
+    late = apps.loc[apps.period.eq("2016")]
+    decompositions = []
+    for rate_reference_year, reference in [(2008, early), (2016, late)]:
+        rates = reference.groupby("continuation")["y102"].mean()
+        mix_effect = ((late.continuation.mean() - early.continuation.mean())
+                      * (rates.loc[1.0] - rates.loc[0.0]))
+        decompositions.append(dict(
+            early_year=2008, late_year=2016, rate_reference_year=rate_reference_year,
+            continuation_share_early=early.continuation.mean(),
+            continuation_share_late=late.continuation.mean(),
+            rejection_rate_early=early.y102.mean(), rejection_rate_late=late.y102.mean(),
+            fixed_noncontinuation_rejection_rate=rates.loc[0.0],
+            fixed_continuation_rejection_rate=rates.loc[1.0],
+            observed_change_pp=100 * (late.y102.mean() - early.y102.mean()),
+            continuation_mix_change_pp=100 * mix_effect,
+        ))
+    pd.DataFrame(decompositions).to_csv(
+        args.output_dir / "year_comparability_continuation.csv", index=False)
     display(table.round(1))
 
     COVARIATES = ["G06F", "H01L", "A61K", "small", "continuation", "foreign",
@@ -87,6 +122,7 @@ def main():
                       for c in COVARIATES}
         for blk, d in apps.groupby("block")
     })
+    smd_table.to_csv(args.output_dir / "year_comparability_smd.csv", index_label="covariate")
     display(smd_table.round(3))
 
     MIX = ["H01L", "A61K", "small", "continuation", "foreign",
@@ -115,16 +151,19 @@ def main():
                     "boosted trees": HistGradientBoostingClassifier(max_iter=200, random_state=SEED),
                 }
                 for model_name, model in models.items():
+                    print(f"{blk}: {a} vs {b}; {set_name}; {model_name}", flush=True)
                     p = cross_val_predict(model, X, y, cv=cv, method="predict_proba")[:, 1]
                     rows.append({"block": BLOCKS[blk], "comparison": f"{a} vs {b}",
                                  "features": set_name, "model": model_name,
                                  "auc": roc_auc_score(y, p), "n": len(d)})
 
     auc = pd.DataFrame(rows)
-    (root / "results").mkdir(exist_ok=True)
-    auc.to_csv(root / "results" / "year_comparability_auc.csv", index=False)
+    auc.to_csv(args.output_dir / "year_comparability_auc.csv", index=False)
     display(auc.pivot_table(index=["block", "comparison"], columns=["features", "model"], values="auc")
                .reindex(columns=["applicant mix", "+ time to first action"], level=0).round(3))
+
+    if not args.plot:
+        return
 
     SPLIT_COLORS = {"train": "#257de0", "val": "#f47230", "test": "#00b894"}  # reference palette slots 1-3
     TEXT, TEXT_2, GRID = "#191919", "#666666", "#e6e6e6"
@@ -167,10 +206,9 @@ def main():
     fig.legend(handles=[Patch(facecolor=c, label=s) for s, c in SPLIT_COLORS.items()],
                loc="outside lower center", ncol=3, frameon=False)
 
-    out = root / "data" / "figures" / "year_comparability.png"
+    out = args.output_dir / "diagnostics" / "year_comparability.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=200, bbox_inches="tight", facecolor="white")
-    plt.savefig(root / "results" / "diagnostics" / "year_comparability.png", dpi=160, bbox_inches="tight")
     plt.close()
     print(f"Saved → {out}")
 

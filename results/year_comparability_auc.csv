@@ -1,0 +1,25 @@
+block,comparison,features,model,auc,n
+Post-AIA,train vs test,applicant mix,logistic,0.5558436392337112,160265
+Post-AIA,train vs test,applicant mix,boosted trees,0.5801692496337151,160265
+Post-AIA,train vs test,+ time to first action,logistic,0.5895876997658303,160265
+Post-AIA,train vs test,+ time to first action,boosted trees,0.627920819508335,160265
+Post-AIA,train vs val,applicant mix,logistic,0.5363454382068239,161080
+Post-AIA,train vs val,applicant mix,boosted trees,0.5494611437765222,161080
+Post-AIA,train vs val,+ time to first action,logistic,0.567367250475459,161080
+Post-AIA,train vs val,+ time to first action,boosted trees,0.6087810281794143,161080
+Post-AIA,val vs test,applicant mix,logistic,0.5191726238146492,117859
+Post-AIA,val vs test,applicant mix,boosted trees,0.5328423724915751,117859
+Post-AIA,val vs test,+ time to first action,logistic,0.5227085194478167,117859
+Post-AIA,val vs test,+ time to first action,boosted trees,0.5611449789370452,117859
+Pre-AIA,train vs test,applicant mix,logistic,0.5652196622737171,188517
+Pre-AIA,train vs test,applicant mix,boosted trees,0.5900199724522583,188517
+Pre-AIA,train vs test,+ time to first action,logistic,0.7554134644611511,188517
+Pre-AIA,train vs test,+ time to first action,boosted trees,0.7701846859491907,188517
+Pre-AIA,train vs val,applicant mix,logistic,0.5309767639631481,170936
+Pre-AIA,train vs val,applicant mix,boosted trees,0.5503137694972439,170936
+Pre-AIA,train vs val,+ time to first action,logistic,0.6951504866400656,170936
+Pre-AIA,train vs val,+ time to first action,boosted trees,0.7104856833849394,170936
+Pre-AIA,val vs test,applicant mix,logistic,0.5359333366001078,116025
+Pre-AIA,val vs test,applicant mix,boosted trees,0.5484568840456182,116025
+Pre-AIA,val vs test,+ time to first action,logistic,0.579018178456076,116025
+Pre-AIA,val vs test,+ time to first action,boosted trees,0.613352693862947,116025
