@@ -54,7 +54,7 @@ def result_table():
                                  n_test=r.get('n_test', ''), status='available' if auc else 'pending'))
         body.append(label + ' & ' + ' & '.join(cells) + r' \\')
     lines = [r'\begin{table*}[t]', r'\centering\small',
-             r'\caption{Test ROC-AUC by information setting. Literature-measure cells are intentionally blank pending the shared evaluation. Each literature row includes controls; only the combined row also adds claim statistics. Text models include controls and claim statistics. The ensemble test cohorts (66,720 / 58,382) are slightly smaller than the baseline cohorts (66,803 / 58,522), so cross-group differences are descriptive.}',
+             r'\caption{Test ROC-AUC on the held-out test period (pre-AIA: 2012--15 March 2013; post-AIA: 2016). Literature rows include controls; the combined row also adds claim statistics. Text models include controls and claim statistics. Examiner rows use controls, claim statistics and examiner strictness, but no text. The text-model test cohorts (66,720 / 58,382) are slightly smaller than the baseline cohorts (66,803 / 58,522), so differences across groups are descriptive. Baseline 95\% bootstrap intervals are about $\pm$0.004.}',
              r'\label{tab:report}', r'\begin{tabular}{lcccc}', r'\toprule',
              r'Model & Pre-AIA \S102 & Pre-AIA \S103 & Post-AIA \S102 & Post-AIA \S103 \\',
              r'\midrule', *body, r'\bottomrule', r'\end{tabular}', r'\end{table*}']
