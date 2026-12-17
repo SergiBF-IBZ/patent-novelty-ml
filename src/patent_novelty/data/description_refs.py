@@ -25,7 +25,7 @@ def extract(stream, identifiers):
             document = json.load(archive.extractfile(member))
             fields = [document.get(field) for field in ("background", "summary", "full_description")]
             refs = inline_references(" ".join(value for value in fields if isinstance(value, str)))
-            records.append((app, refs, any(bool(value) for value in fields)))
+            records.append((app, refs, any(fields)))
     return records
 
 

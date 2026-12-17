@@ -11,7 +11,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
 from sklearn.preprocessing import StandardScaler
 
-from patent_novelty.evaluation.common import BINARY, CATEGORICAL, RESULTS, ROOT, SEED, bootstrap_auc, load_table, macro_f1, make_model, tune_macro_f1_threshold
+from patent_novelty.evaluation.common import BINARY, CATEGORICAL, RESULTS, ROOT, SEED, bootstrap_auc, load_table, macro_f1, make_preprocessor, tune_macro_f1_threshold
 
 VECTORS = ROOT / "data" / "vectors"
 CLAIMS = "claims_basic"
@@ -65,7 +65,7 @@ def design_matrices(fit, holdout, vectors, claim_cols, features):
         preprocessing["embedding_scaler"] = scaler
     if features != "embeddings":
         cols = CATEGORICAL + BINARY + claim_cols
-        prep = make_model(claim_cols, 1.0).named_steps["prep"].fit(fit[cols])
+        prep = make_preprocessor(claim_cols).fit(fit[cols])
         for output, frame in zip(parts, (fit, holdout)):
             transformed = prep.transform(frame[cols])
             if issparse(transformed):
@@ -103,10 +103,10 @@ def logistic(C):
     return LogisticRegression(C=C, class_weight="balanced", max_iter=500, random_state=SEED)
 
 
-def select_regularization(x_train, y_train, x_val, y_val):
+def select_regularization(x_train, y_train, x_val, y_val, *, grid=None):
     """Fit each C on training rows; keep the first maximum validation AUC."""
     candidates = []
-    for C in C_GRID:
+    for C in C_GRID if grid is None else grid:
         model = logistic(C).fit(x_train, y_train)
         probabilities = model.predict_proba(x_val)[:, 1]
         candidates.append((roc_auc_score(y_val, probabilities), C, probabilities))

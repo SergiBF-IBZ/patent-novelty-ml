@@ -1,7 +1,7 @@
 # Full research pipeline
 
 
-Run from the repository root, in this order. Every script's docstring explains its inputs and outputs.
+Run from the repository root, in this order. Every workflow's docstring explains its inputs and outputs.
 Design choices (splits, label definitions, leakage rules, hyperparameters) are explained in
 [docs/decisions.md](decisions.md).
 
@@ -11,36 +11,40 @@ need a free API key in the environment variable `USPTO_API_KEY` (never in the co
 
 | Step | Script |
 |---|---|
-| Applications in scope (3 fields, 2004–2016) | `make_target_list.py` |
-| Text of each application (one HUPD year at a time) | `extract_text.py <YEAR>` |
-| Post-AIA labels from the API | `download_api_labels.py`, `make_labels_post_aia.py` |
-| Shared applications table (labels, splits, controls, examiner) | `make_applications.py` |
+| Applications in scope (3 fields, 2004–2016) | `python run.py targets` |
+| Text of each application (one HUPD year at a time) | `python run.py extract-text <YEAR>` |
+| Post-AIA labels from the API | `python run.py download-labels`, then `python run.py labels` |
+| Shared applications table (labels, splits, controls, examiner) | `python run.py applications` |
 
 **2. Features** (written to `data/features/` and `data/vectors/`)
 
 | Feature | Script |
 |---|---|
-| Claim structure | `build_claim_features.py` |
-| Fleming familiarity | `build_familiarity.py` |
-| Foster, Shi and Evans measures | `build_foster.py` |
-| Arts et al. new words | `build_new_words.py` |
-| TF-IDF / SVD and PatentSBERTa vectors | `build_text_vectors.py --method tfidf`, `--method patentsberta` |
-| Similarity to earlier documents | `build_similarity_features.py` |
-| Citation lookback (choice of the 15-year window) | `citation_age.py` |
+| Claim structure | `python run.py claims` |
+| Fleming familiarity | `python run.py familiarity` |
+| Foster, Shi and Evans measures | `python run.py foster` |
+| Arts et al. new words | `python run.py new-words` |
+| TF-IDF / SVD and PatentSBERTa vectors | `python run.py embeddings --method tfidf` or `--method patentsberta` |
+| Similarity to earlier documents | `python run.py similarity` |
+| Citation lookback (choice of the 15-year window) | `python run.py audit-claims` (see workflow options) |
 
 **3. Models and analyses** (written to `results/`)
 
 | Analysis | Script |
 |---|---|
-| Baseline ladder, logistic regression, C tuned by leave-one-year-out CV | `evaluate.py --features ...` |
-| Classic measures: association with rejections | `replication_associations.py` |
-| Text models (TF-IDF, PatentSBERTa, boosted trees, MLPs) | `evaluate_text_vectors.py`, `evaluate_boosted_trees.py`, `evaluate_patentsberta.py`, `evaluate_patentsberta_mlp.py`, `tune_patentsberta_mlp.py` (see [docs/patentsberta.md](patentsberta.md)) |
-| Examiner strictness | `examiner_strictness.py` |
-| Reliability of examiner rates | `examiner_reliability.py` |
-| Stability over time and across the 2013 law change | `stability.py` |
-| Neural network and joint §102/§103 | `neural_and_joint.py` |
-| Decile table | `deciles.py` |
-| Report tables and figures | `make_figures.py` |
+| Baseline ladder, logistic regression, C tuned by leave-one-year-out CV | `python run.py baseline --features ...` |
+| Classic measures: association with rejections | `python run.py replication` |
+| Text models (TF-IDF, PatentSBERTa, MLPs) | `python run.py text-tfidf`, `text-logistic`, `text-mlp`, `text-tune` (see [docs/patentsberta.md](patentsberta.md)) |
+| Matched literature trees and field breakdown | `python run.py literature-trees`, then `python run.py field-results` (see [experiment notes](literature-trees.md)) |
+| Examiner strictness | `python run.py examiner` |
+| Reliability of examiner rates | `python run.py reliability` |
+| Stability over time and across the 2013 law change | `python run.py stability` |
+| Examiner MLP and joint §102/§103 | `python run.py examiner-neural` |
+| Decile table | `python run.py deciles` |
+| Report tables and figures | `python run.py report` |
+
+Use `python run.py <COMMAND> --help` for arguments. Additional claims, retrieval
+and Qwen workflows are listed in the [model index](../src/patent_novelty/models/README.md).
 
 ## Data and privacy
 

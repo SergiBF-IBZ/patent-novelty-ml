@@ -38,9 +38,7 @@ def create_network(n_inputs, joint, widths=None, dropout=0.2):
     # Keep the Sequential layout: existing checkpoints use its numeric layer keys.
     layers = []
     for width in widths:
-        layers.append(nn.Linear(n_inputs, width))
-        layers.append(nn.ReLU())
-        layers.append(nn.Dropout(dropout))
+        layers.extend((nn.Linear(n_inputs, width), nn.ReLU(), nn.Dropout(dropout)))
         n_inputs = width
     output_size = 4 if joint else 2
     layers.append(nn.Linear(n_inputs, output_size))
@@ -87,18 +85,15 @@ def train_network(x_fit, y_fit, x_eval, y_eval, device, joint, fixed_epochs=None
     Returns (best_epoch, validation_scores) during selection, and
     (model, probabilities, joint_probabilities) during the final refit.
     """
-    # 1. Initialize the same network and optimizer from the same seed.
     torch.manual_seed(seed)
     model = create_network(x_fit.shape[1], joint, widths, dropout).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate, weight_decay=weight_decay)
-    # 2. Move inputs to the device without changing their feature dtype.
     x = torch.as_tensor(x_fit, device=device)
     y = torch.as_tensor(y_fit, dtype=torch.float32, device=device)
     x_holdout = torch.as_tensor(x_eval, device=device)
     if monitor_train:
         sample = np.random.default_rng(SEED).choice(len(x_fit), min(8192, len(x_fit)), replace=False)
         x_sample = x[torch.as_tensor(sample, device=device)]
-    # 3. Choose the original joint or class-weighted binary loss.
     if joint:
         y = joint_labels(y).long()
         loss_fn = nn.CrossEntropyLoss()
@@ -107,7 +102,6 @@ def train_network(x_fit, y_fit, x_eval, y_eval, device, joint, fixed_epochs=None
         loss_fn = nn.BCEWithLogitsLoss(pos_weight=(len(y) - positives) / positives)
     best_auc = -np.inf
     best_epoch = 0
-    # 4. Train, then use validation AUC for epoch selection (never test AUC).
     for epoch in range(1, (fixed_epochs or MAX_EPOCHS) + 1):
         train_epoch(model, optimizer, loss_fn, x, y)
         if fixed_epochs is None:

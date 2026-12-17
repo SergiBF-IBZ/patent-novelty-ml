@@ -80,14 +80,14 @@ fine-tuning effect: their cohorts and protocols differ. The matched PatentSBERTa
 benchmark uses four-centroid attention and has different training and
 label-availability rules from Qwen; it is not the per-target selected row above.
 
-**Provenance:** [Qwen CSV](../results/results_qwen_snapshot.csv) is an explicit
-transcription of rounded tables in the two notebooks. Raw Qwen predictions and
-the original cluster metrics were not available in the local run directory for
-this cleanup, so the scores were not recomputed. The history's earlier zero-shot
-context snapshot is incomplete; the export uses the later final recap. Retrieve
-the original cluster metrics before treating this as an independently verified
-report result. The CSV retains the source notebook, section and snapshot label.
-See the [LoRA protocol](qwen-patent-lora.md) for the cluster output locations.
+**Provenance:** [Qwen CSV](../results/results_qwen_snapshot.csv) now uses
+full-precision local metrics exports checked against the historical rounded
+notebook tables. All eight zero-shot mode/block/target rows are marked complete;
+the LoRA export contains all four block/target comparisons. The preserved inputs
+and source hashes are documented in [the Qwen evidence note](qwen-evidence.md).
+Raw predictions were unavailable, so this verifies agreement with exported
+metrics rather than independently recomputing AUC. Earlier incomplete context
+snapshots are not used. See [the LoRA protocol](qwen-patent-lora.md) for run details.
 
 ## Suggested report prose
 
@@ -101,8 +101,8 @@ See the [LoRA protocol](qwen-patent-lora.md) for the cluster output locations.
 > retrieval and training procedures rather than the general value of prior art
 > or large language models.
 
-The Qwen sentence is supported by notebook snapshots and should be checked
-against the cluster export before final submission. Historical pretrained
+The Qwen sentence is supported by the checked local metrics exports; raw
+prediction-level verification remains unavailable. Historical pretrained
 encoders may have seen patents from the test years. Chronological filing splits
 also do not guarantee that every training outcome was available at the start of
 the validation period; strict label-date diagnostics remain in the archive.

@@ -1,93 +1,177 @@
-# Predicting patent rejections from novelty measures, claim text and examiner history
+# Can Patent Text Predict Novelty and Obviousness Rejections?
 
-CS-433 Machine Learning for Science, EPFL, Fall 2026. Daniela Hu, Sergi Boned
-Ferrer and Jules Silvestre; supervised by Davide Bavato (ENTC).
+**Novelty Measures, Claim Text and Examiner History**
 
-We predict novelty (§102) and obviousness (§103) rejections in the first non-final
-US office action. The study connects established novelty measures, claim-text
-representations, retrieved prior art and examiner history. Predicting a recorded
-decision is not the same as measuring an invention's intrinsic novelty.
+CS-433 Machine Learning for Science, EPFL, Fall 2026.
+Daniela Hu · Sergi Boned Ferrer · Jules Silvestre.
+Supervisor: Davide Bavato (ENTC).
 
-## Read the report
+We predict whether the first non-final US patent office action raises a novelty
+(§102) or obviousness (§103) rejection. We study applications filed in 2008–2016
+in computing, semiconductors and pharmaceuticals, using chronological splits
+and separate cohorts before and after the 2013 America Invents Act reform.
+An application can receive both rejection labels.
 
-- **[Report PDF](report/report.pdf)** — four-page main text, then ethics, references and appendices.
-- **[Report source and completion steps](report/README.md)** — Daniela's missing results are blank pending her exports.
-- **[Reproducibility audit](docs/reproducibility.md)** — what is verified and what remains incomplete.
+Our experiments start by reimplementing familiarity, Foster's measures and
+new-word counts from the literature. We then compare these features with patent
+text, retrieved prior art and examiner history using logistic regression,
+gradient-boosted trees, neural networks and an exploratory Qwen experiment.
+The target is an observed examination decision, not the final grant outcome.
+See the **[report](report/report.pdf)** for methods, results and limitations.
 
-Claims-text ensembles reach approximately 0.67–0.69 AUC. Retrieved context adds
-modest gains; corpus expansion alone adds little. Examiner-conditioned models
-reach approximately 0.77 for §103 under a different information setting. The
-comparison against all literature measures is still pending; no improvement over
-those measures is claimed yet.
+## Installation
 
-## Rebuild the report without patent data
+Run all commands from the repository root, using Python 3.12:
 
 ```sh
-python -m venv .venv-report
-.venv-report/bin/python -m pip install -r requirements-report.txt
-# Install Tectonic separately (macOS: brew install tectonic)
-.venv-report/bin/python run.py report
+python3.12 -m venv .venv-training
+source .venv-training/bin/activate
+python -m pip install -r requirements.txt
+python -m pip install -e . --no-deps
 ```
 
-The first Tectonic build downloads TeX resources. For compact tables only,
-`python run.py report --tables-only` needs only Python's standard library.
-Run `python run.py check` to list unfinished submission items.
-The lightweight report environment is separate from the unverified full training
-pins in `requirements.txt`.
+For training on prepared tabular data only, `requirements-cpu.txt` provides the
+smaller environment. We used EPFL's **SCITAS cluster** for some of the more
+computationally demanding text-model and Qwen experiments. Tabular models can
+run locally on CPU; full text encoding and large-model training require more
+memory and, in practice, GPU resources. For those workflows, use the relevant
+model guide and a compatible CUDA/PyTorch environment.
 
-## Find the evidence and code
+## Data access and folder layout
 
-| Location | Read it for |
+Download the project inputs from the shared [OneDrive/SharePoint folder](https://epflch-my.sharepoint.com/:f:/g/personal/sergi_bonedferrer_epfl_ch/IgBDHEBScrPQT7NonhVsXIcRAWxsVUaQHu_CPfBDpm-9zjc?e=MhUT3h),
+`patent-novelty-data`, the primary data source for reproducing the experiments.
+If the shared folder is inaccessible, request access from the authors.
+The [data guide](docs/data.md) also documents the public HUPD, USPTO and
+PatentsView sources and how to prepare their files.
+
+Download the inputs for the model you want to run into the following layout.
+These paths are relative to the repository root; large data files are not stored
+in Git.
+
+```text
+data/
+├── processed/
+│   └── applications.parquet
+├── features/
+│   ├── claims_basic.parquet
+│   ├── familiarity.parquet
+│   ├── foster.parquet
+│   └── new_words.parquet
+├── vectors/
+│   ├── patentsberta.npy
+│   └── patentsberta_ids.parquet
+├── text/
+│   └── text_2004.parquet ... text_2016.parquet
+└── raw/
+    └── original source files described in docs/data.md
+```
+
+| Files | Required for |
 |---|---|
-| [results/](results/README.md) | Saved metrics, compact report inputs and source mapping |
-| [src/](src/README.md) | Pipeline and experiment implementations |
-| [Model index](src/patent_novelty/models/README.md) | Implemented classifiers and their training workflows |
-| [notebooks/](notebooks/README.md) | Read-only presentation of saved results |
-| [docs/pipeline.md](docs/pipeline.md) | Full data → features → evaluation workflow |
-| [docs/decisions.md](docs/decisions.md) | Splits, labels and method choices |
-| [docs/additional-experiments.md](docs/additional-experiments.md) | Detailed interpretation of Jules's extra experiments |
+| `processed/applications.parquet` | Labels, controls, examiner identifiers and fixed train/validation/test splits for the models |
+| `features/claims_basic.parquet` | Claim counts and lengths used by the tabular and PatentSBERTa models |
+| `features/familiarity.parquet`, `foster.parquet`, `new_words.parquet` | Literature-feature comparisons |
+| Both `vectors/patentsberta*` files | Title/abstract PatentSBERTa classifiers; vector rows must remain aligned with the ID file |
+| `text/` and `raw/` | Regenerating features and embeddings rather than using prepared inputs |
 
-## Reproduce models
+For the basic tabular and examiner models, only the applications and claim-feature
+files are needed. Add the three literature-feature files for the combined
+comparison. Claims-text, retrieval and Qwen experiments require further prepared
+inputs and checkpoints; their paths are given in the [model guides](src/patent_novelty/models/README.md).
+The layout above is not a complete input list for those larger workflows.
 
-Full retraining needs the data described in [docs/data.md](docs/data.md), feature
-Parquets, pretrained checkpoints and the relevant CPU/GPU environment. The shared
-data snapshot and sample download link are not yet finalized; see
-[the audit](docs/reproducibility.md). Data stays under the Git-ignored `data/` directory.
-Do not expect a fresh clone to train the full pipeline without those inputs.
+Preserve application IDs, including leading zeros, and the supplied `block` and
+`split` columns. The code uses chronological training, validation and test sets;
+randomly splitting the data would change the experiment.
 
-Install the training dependencies from `requirements.txt` in your training environment,
-then run `python -m pip install -e . --no-deps`. The `run.py` entry point also works
-without installing the package. Use `python run.py --help` to list workflows.
+## Train the models
 
-With the prepared applications and feature files available:
+### Tabular models and literature measures
+
+With the prepared applications and feature files in place:
 
 ```sh
+# Logistic regression on controls and claim statistics
 python run.py baseline --features claims_basic
+
+# Add familiarity, Foster measures and new-word counts
 python run.py baseline --features claims_basic familiarity foster new_words
-python -m patent_novelty.models.tabular.examiner_logistic
+
+# Matched boosted trees with and without the literature features
+python run.py literature-trees
+
+# Evaluate the saved tree predictions separately within each field
+python run.py field-results
 ```
 
-These commands write evaluation CSVs in `results/`; use `--tag` for an exploratory
-baseline run to avoid replacing its report input. A small data sample can test
-execution but will not reproduce the full-cohort scores. The existing
-`src/patent_novelty/data/sample.py` builds a sample for sharing; its final download location must
-be supplied before submission.
+The baseline workflow compares feature sets and selects logistic regularization
+using training-year cross-validation. The tree workflow selects its configuration
+on validation data. Both evaluate on the held-out chronological test set.
+`field-results` evaluates the pooled tree models within each field; it does not
+train separate models for computing, semiconductors and pharmaceuticals.
 
-## Check changes
+If the literature-feature files are missing, regenerate them after obtaining
+the raw inputs and historical text listed in the [data guide](docs/data.md):
 
 ```sh
-python -m unittest discover -s tests -v
-python run.py check
+python -m nltk.downloader stopwords
+python run.py familiarity
+python run.py foster
+python run.py new-words
 ```
 
-Tests guard shared parsing/metrics and the package/notebook boundaries. Submission
-checks list missing exports and metadata separately from code errors. The
-[architecture guide](src/README.md) explains the retained workflows.
+For rebuilding the applications, claim statistics and other features, follow the
+[pipeline guide](docs/pipeline.md). Feature generation uses the historical corpus,
+so a small labelled sample is not a substitute for those inputs.
 
-## Sources and privacy
+### Examiner-history models
 
-HUPD, USPTO office-action datasets/APIs and PatentsView supply the research data.
-Models include PatentSBERTa and Qwen; libraries include scikit-learn, PyTorch and
-Transformers. Citations are in the report, with acquisition details in the data
-guide. Examiner names are excluded from analysis outputs; reported results are
-aggregates. Anonymous identifiers are not a guarantee against reidentification.
+```sh
+python run.py examiner
+python run.py examiner-neural
+```
+
+These train logistic regression and MLP models using controls, claim statistics
+and examiner-history features. Historical rejection rates are constructed within
+the training procedure; they should not be computed from test labels.
+
+### Text and large-language-model experiments
+
+For title/abstract models, place the two PatentSBERTa vector files under
+`data/vectors/`, alongside the prepared applications and claim features:
+
+```sh
+python run.py text-logistic
+python run.py text-mlp --device cpu
+```
+
+The encoder is frozen; these commands train the downstream classifiers. With a
+compatible GPU environment, use `--device cuda` for the MLP. To obtain or regenerate
+the embeddings, follow the [PatentSBERTa guide](docs/patentsberta.md).
+
+The [model index](src/patent_novelty/models/README.md) documents the additional
+TF-IDF, claims-text and retrieval workflows. The [Qwen guide](docs/qwen-patent-lora.md)
+explains its input preparation, checkpoint paths and LoRA training stages.
+Use `python run.py --help` to list workflows and
+`python run.py <COMMAND> --help` for arguments.
+
+## Outputs and checks
+
+Training writes metrics to `results/`; some workflows also save models or
+predictions under `data/`. Running an experiment can replace its existing outputs.
+For a separate baseline result, pass a tag, for example
+`python run.py baseline --features claims_basic --tag my_baseline`.
+The [results guide](results/README.md) maps saved outputs to report comparisons.
+The [results notebook](notebooks/results.ipynb) displays saved results; training
+code lives in `src/patent_novelty/`.
+
+```sh
+python -m pip check
+python -B -m unittest discover -s tests -v
+```
+
+The CPU environment and representative training commands have been checked;
+see [verification details](docs/training-environment.md). Full GPU retraining
+has not been independently verified. Qwen's reported values were checked against
+saved metrics exports, not rescored from raw predictions; see [Qwen evidence](docs/qwen-evidence.md).

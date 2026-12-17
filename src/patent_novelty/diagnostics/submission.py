@@ -15,12 +15,11 @@ def main():
     parser.add_argument('--data', action='store_true', help='also check local core feature inputs')
     args = parser.parse_args()
     failures, pending = [], []
-    for folder in ('src',):
-        for path in (ROOT / folder).rglob('*.py'):
-            try:
-                ast.parse(path.read_text(), filename=str(path))
-            except SyntaxError as error:
-                failures.append(str(error))
+    for path in (ROOT / 'src').rglob('*.py'):
+        try:
+            ast.parse(path.read_text(), filename=str(path))
+        except SyntaxError as error:
+            failures.append(str(error))
     for path in (ROOT / 'notebooks').glob('*.ipynb'):
         try:
             json.loads(path.read_text())

@@ -6,12 +6,12 @@ Run from the repository root with python -m patent_novelty.features.claims.
 import argparse
 import re
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
 import pandas as pd
 
 
 from patent_novelty.config import ROOT
+from patent_novelty.data.io import write_parquet
 CLAIM_MARKER = re.compile(
     r"(?<!\S)([1-9][0-9]*)(?:\.?\s*[-–]\s*([1-9][0-9]*))?"
     r"[.):](?=\s+(?:[A-Z(]|\[))"
@@ -24,7 +24,7 @@ FEATURE_COLUMNS = ["n_claims", "claim_1_words", "total_claim_words"]
 def word_count(text: str) -> int:
     """Count tokens containing letters, including hyphenated and alphanumeric terms."""
     return sum(
-        word.isalpha() or any(char.isalpha() for char in word)
+        any(char.isalpha() for char in word)
         for word in WORD.findall(text)
     )
 
@@ -96,11 +96,7 @@ def build_features(text_dir: Path, output: Path) -> None:
     if duplicates.any():
         raise ValueError(f"{duplicates.sum():,} duplicate application numbers across inputs")
 
-    output.parent.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(dir=output.parent) as temporary:
-        staged = Path(temporary) / output.name
-        combined.to_parquet(staged, index=False)
-        staged.replace(output)
+    write_parquet(combined, output)
     print(f"Wrote {len(combined):,} applications to {output}")
 
 

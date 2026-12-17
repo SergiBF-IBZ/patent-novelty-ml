@@ -38,5 +38,32 @@ class SharedTests(unittest.TestCase):
         actual = tune_macro_f1_threshold(y, p)
         np.testing.assert_allclose(actual, (thresholds[best], scores[best]))
 
+    def test_threshold_edge_cases(self):
+        from patent_novelty.models.qwen3.evaluate_predictions import threshold
+        for y, p in [([], []), ([0], [0.5]), ([1], [0.5]),
+                     ([0, 1] * 5, [0.5] * 10), ([0, 1], [0., 1.])]:
+            y, p = np.asarray(y), np.asarray(p)
+            cuts = np.arange(101) / 100
+            scores = [f1_score(y, p >= cut, labels=[0, 1], average="macro", zero_division=0)
+                      for cut in cuts]
+            best = max(range(len(cuts)), key=lambda i: (scores[i], -abs(cuts[i] - .5)))
+            with self.subTest(y=y, p=p):
+                self.assertEqual(threshold(y, p), cuts[best])
+
+    def test_ipc_parsing_deduplicates_in_order(self):
+        from patent_novelty.features.familiarity import _subclasses_from_ipcr
+        from patent_novelty.features.foster import parse_ipcr_labels
+        for parser in (_subclasses_from_ipcr, parse_ipcr_labels):
+            for value in (" G06F123 | a61k9, G06F000, bad, H01L999",
+                          [" G06F123", "a61k9", "G06F000", None, 42, "H01L999"]):
+                self.assertEqual(parser(value), ["G06F", "A61K", "H01L"])
+            self.assertEqual(parser(None), [])
+
+    def test_claim_counts_and_cancelled_ranges(self):
+        from patent_novelty.features.claims import claim_features, word_count
+        self.assertEqual(word_count("LiFePO4 123 sensor-based patent's β2"), 4)
+        self.assertEqual(claim_features("1-3. (canceled)\n4. A sensor with 3 parts."), (1, None, 4))
+        self.assertEqual(claim_features("1. A sensor.\n3. A device."), (None, None, 4))
+
 if __name__ == "__main__":
     unittest.main()

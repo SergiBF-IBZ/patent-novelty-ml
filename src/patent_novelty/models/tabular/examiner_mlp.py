@@ -27,7 +27,7 @@ from sklearn.metrics import roc_auc_score
 from sklearn.neural_network import MLPClassifier
 from sklearn.pipeline import Pipeline
 
-from patent_novelty.evaluation.common import CATEGORICAL, BINARY, RESULTS, SEED, bootstrap_auc, load_table, make_model
+from patent_novelty.evaluation.common import CATEGORICAL, BINARY, RESULTS, SEED, bootstrap_auc, load_table, make_model, make_preprocessor
 from patent_novelty.models.tabular.examiner_logistic import strictness
 
 M = 5                                   # examiner shrinkage strength (issue #14)
@@ -47,8 +47,8 @@ def add_examiner(fit, apply):
 
 
 def preprocessor(numeric):
-    """Same one-hot / impute / standardise steps as evaluation.common (taken from its pipeline)."""
-    return make_model(numeric, 1.0).named_steps["prep"]
+    """Shared one-hot encoding, imputation and scaling for the tabular models."""
+    return make_preprocessor(numeric)
 
 
 def network(numeric, layers, alpha):

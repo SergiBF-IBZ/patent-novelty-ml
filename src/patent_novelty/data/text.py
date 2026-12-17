@@ -31,11 +31,11 @@ def main():
 
     if args.peek:
         with tarfile.open(archive, "r|gz") as tar:
-            for i, member in enumerate(tar):
+            for member in tar:
                 print(member.name)
                 if member.isfile() and member.name.endswith(".json"):
                     record = json.load(tar.extractfile(member))
-                    print("fields:", list(record.keys()))
+                    print("fields:", list(record))
                     print("application_number:", record.get("application_number"))
                     break
         raise SystemExit

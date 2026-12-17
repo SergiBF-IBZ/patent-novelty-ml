@@ -2,8 +2,8 @@
 
 For the completed pilot snapshot and its limitations, see the
 [short results handoff](additional-experiments.md) and
-[Qwen snapshot CSV](../results/results_qwen_snapshot.csv). The CSV is transcribed
-from notebook tables; retrieve the original cluster metrics below for verification.
+[Qwen snapshot CSV](../results/results_qwen_snapshot.csv). The CSV has been checked against local full-precision metrics exports; see
+[the evidence note](qwen-evidence.md). Raw predictions remain unavailable for rescoring.
 
 The experiment fits Qwen3-4B Instruct with one output per rejection label. It
 uses the chronological pre-AIA and post-AIA cohorts independently. Each cohort
@@ -37,8 +37,8 @@ rules differ from the Qwen experiment.
 ## Python entry points
 
 The original run directory, `data/runs/qwen-patent-lora-v1`, contains prepared
-inputs, predictions, adapters and `metrics.csv`. Those original artifacts are
-still needed to verify the saved report snapshot. Scheduler launch scripts have
+inputs, predictions, adapters and `metrics.csv`. A local copy of `metrics.csv` is now preserved and checked against the report.
+The prepared inputs and predictions would still be needed for independent rescoring. Scheduler launch scripts have
 been archived outside the repository.
 
 The retained Python implementation exposes preparation, training and reporting:

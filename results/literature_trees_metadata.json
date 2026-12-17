@@ -1,0 +1,58 @@
+{
+  "timestamp": "2026-12-17T10:46:46.744558+00:00",
+  "python": "3.12.7",
+  "sklearn": "1.6.1",
+  "numpy": "1.26.4",
+  "pandas": "2.2.2",
+  "bootstrap": 400,
+  "threads": 4,
+  "feature_columns": {
+    "basic": [
+      "claims_basic__n_claims",
+      "claims_basic__claim_1_words",
+      "claims_basic__total_claim_words"
+    ],
+    "literature": [
+      "claims_basic__n_claims",
+      "claims_basic__claim_1_words",
+      "claims_basic__total_claim_words",
+      "familiarity__familiarity_mean_log",
+      "familiarity__familiarity_min_log",
+      "familiarity__familiarity_decay_mean_log",
+      "familiarity__familiarity_decay_min_log",
+      "familiarity__n_subclasses",
+      "foster__configurational",
+      "foster__structural",
+      "foster__atypicality",
+      "foster__obscurity",
+      "foster__peculiarity",
+      "new_words__new_unigrams",
+      "new_words__new_bigrams",
+      "new_words__new_trigrams"
+    ]
+  },
+  "fixed_parameters": {
+    "max_iter": 100,
+    "min_samples_leaf": 100,
+    "learning_rate": 0.1,
+    "early_stopping": false,
+    "random_state": 0,
+    "class_weight": "balanced"
+  },
+  "selection": "max validation AUC per block, target and feature set; leaves in [15,31]",
+  "input_sha256": {
+    "data/processed/applications.parquet": "6856f865170e6e07b8985395f21a594942074597ff8ea90b4fa743df2766d4b7",
+    "data/features/claims_basic.parquet": "8c26c931e51204a2a528c189c2b372fd4ad7e2582c20b35889e28124280439f4",
+    "data/features/familiarity.parquet": "56389bee5353538b2639d6a2baf80b7ffdb8e9844431e39a013949bc5732eec0",
+    "data/features/foster.parquet": "8fb7eec022ee5e3b57087f1c671bfbc1924ce8a77e86bcd21596b7e510ff6937",
+    "data/features/new_words.parquet": "f47948a71478e489de7543a237f1d6309a3320275de29abb91be4349e0513fbc"
+  },
+  "feature_builder_sha256": {
+    "familiarity": "3e8283117488a77a53840cbdf2249bf48dd9c21f623758fa8fa2d8089ef9a15b",
+    "foster": "4d76d7e8bab03a6aa03ca3691d9f47e19abefa7b42ef766ba2c189c4b596c3a5",
+    "new_words": "2ec77d2b2b7c7428ffa3e548a3dabd1f68e9e537ac16bdcc3e371bd16b88452a"
+  },
+  "runner_sha256": "f3882310063ee7f386eb9d7b97a54031949d3d10cef3ea94ff4dbc8cf4b3f0fd",
+  "predictions_sha256": "37fc98f04661adca76e444c74f5114115ad21d08ec190d5f317c94b761477d76",
+  "status": "exploratory; test periods have been used in earlier project experiments"
+}

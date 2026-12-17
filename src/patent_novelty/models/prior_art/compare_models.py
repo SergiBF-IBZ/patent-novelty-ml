@@ -11,7 +11,7 @@ import pandas as pd
 from sklearn.metrics import roc_auc_score
 from sklearn.utils.class_weight import compute_sample_weight
 
-from patent_novelty.evaluation.common import BINARY, CATEGORICAL, SEED, load_table, macro_f1, make_model, tune_macro_f1_threshold
+from patent_novelty.evaluation.common import BINARY, CATEGORICAL, SEED, load_table, macro_f1, make_model, make_preprocessor, tune_macro_f1_threshold
 from patent_novelty.models.prior_art.corpus_similarity_logistic import FIELDS, TARGETS
 
 BLOCKS = ("pre", "post")
@@ -140,7 +140,7 @@ def tabular(fit, hold, cols, target, option, fixed):
     if option.family == "linear":
         model = make_model(cols, 0.1).fit(fit[features], fit[target])
         return model.predict_proba(hold[features])[:, 1], 0.1
-    prep = make_model(cols, 0.1).named_steps["prep"]
+    prep = make_preprocessor(cols)
     train = prep.fit_transform(fit[features])
     test = prep.transform(hold[features])
     if option.family == "hist":

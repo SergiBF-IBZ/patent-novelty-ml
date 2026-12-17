@@ -26,6 +26,7 @@ def fetch(app, client):
             time.sleep(2 ** attempt)
     return app, [], err
 
+
 def main():
     from functools import partial
     OUT.mkdir(parents=True, exist_ok=True)

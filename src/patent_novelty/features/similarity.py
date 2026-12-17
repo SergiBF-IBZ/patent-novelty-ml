@@ -2,7 +2,6 @@
 
 import argparse
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from time import perf_counter
 
 import numpy as np
@@ -11,6 +10,7 @@ import torch
 
 
 from patent_novelty.config import ROOT
+from patent_novelty.data.io import write_parquet
 SCORE_COLUMNS = ["max_sim", "top10_sim"]
 NEIGHBORS = 10
 
@@ -124,11 +124,7 @@ def main():
     if not result["application_number"].is_unique:
         raise ValueError("Expected unique application IDs in the score output")
     output = args.output or data / "features" / f"{args.representation}_distance.parquet"
-    output.parent.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(dir=output.parent) as temporary:
-        staged = Path(temporary) / output.name
-        result.to_parquet(staged, index=False)
-        staged.replace(output)
+    write_parquet(result, output)
     print(f"Saved {len(result):,} applications to {output}", flush=True)
 
 

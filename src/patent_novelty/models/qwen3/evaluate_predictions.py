@@ -7,9 +7,12 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import f1_score, roc_auc_score
 
+from patent_novelty.evaluation.common import tune_macro_f1_threshold
+
 MODES = ("query_only", "filing_context", "applicant_diagnostic")
 
 BLOCKS = ("pre", "post")
+
 
 def prediction_files(root):
     groups = {}
@@ -25,20 +28,14 @@ def prediction_files(root):
             groups[mode] = pd.concat(frames, ignore_index=True).drop_duplicates("application_number", keep="last")
     return groups
 
+
 def threshold(y, scores):
-    cuts = np.arange(101) / 100
-    yes = np.sort(scores[np.asarray(y) == 1])
-    no = np.sort(scores[np.asarray(y) == 0])
-    fn, tn = np.searchsorted(yes, cuts), np.searchsorted(no, cuts)
-    tp, fp = len(yes) - fn, len(no) - tn
-    with np.errstate(divide="ignore", invalid="ignore"):
-        macro = 0.5 * (np.nan_to_num(2 * tp / (2 * tp + fp + fn)) +
-                       np.nan_to_num(2 * tn / (2 * tn + fp + fn)))
-    tied = np.flatnonzero(macro == macro.max())
-    return cuts[tied[np.argmin(np.abs(cuts[tied] - 0.5))]]
+    return tune_macro_f1_threshold(y, scores)[0]
+
 
 def compare(labels, q, b):
     return (float(roc_auc_score(labels, q)), float(roc_auc_score(labels, b)))
+
 
 def paired_interval(labels, scores, base):
     labels = np.asarray(labels)
@@ -51,6 +48,7 @@ def paired_interval(labels, scores, base):
             a, b = compare(y, scores[idx], base[idx])
             values.append(a - b)
     return np.quantile(values, [0.025, 0.975]).tolist()
+
 
 def read_report(root, confidence=False):
     path = root / "queries.parquet"
@@ -131,6 +129,7 @@ def read_report(root, confidence=False):
                                                 with_context=a, query_only=b, delta_auc=a-b))
     return progress, metrics, coverage, effects
 
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('directory', type=Path)
@@ -140,6 +139,7 @@ def main():
     pd.DataFrame(metrics).to_csv(args.directory / 'final_metrics.csv', index=False)
     pd.DataFrame(effects).to_csv(args.directory / 'context_effects.csv', index=False)
     print(pd.DataFrame(progress).to_string(index=False))
+
 
 if __name__ == '__main__':
     main()

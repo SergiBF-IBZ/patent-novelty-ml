@@ -2,21 +2,20 @@
 
 from patent_novelty.config import ROOT
 
+
 def main():
     import argparse
     argparse.ArgumentParser(description=__doc__).parse_args()
     (ROOT / "results" / "diagnostics").mkdir(parents=True, exist_ok=True)
     import pandas as pd
-    m = pd.read_feather((ROOT / "data/raw/hupd_metadata_2022-02-22.feather"), columns=["filing_date"])
+    m = pd.read_feather(ROOT / "data/raw/hupd_metadata_2022-02-22.feather", columns=["filing_date"])
     d = pd.to_datetime(m["filing_date"])
     print(d.dt.year.value_counts().sort_index())
-    print(d[d.dt.year == 2018].dt.month.value_counts().sort_index())
-
-    print(d[d.dt.year == 2017].dt.month.value_counts().sort_index())
-    print(d[d.dt.year == 2016].dt.month.value_counts().sort_index())
+    for year in (2018, 2017, 2016):
+        print(d[d.dt.year == year].dt.month.value_counts().sort_index())
 
     cols = ["filing_date", "main_ipcr_label", "small_entity_indicator", "continuation", "foreign"]
-    m2 = pd.read_feather((ROOT / "data/raw/hupd_metadata_2022-02-22.feather"), columns=cols)
+    m2 = pd.read_feather(ROOT / "data/raw/hupd_metadata_2022-02-22.feather", columns=cols)
     m2["year"] = pd.to_datetime(m2["filing_date"]).dt.year
     m2["field"] = m2["main_ipcr_label"].str[:4]
     s = m2[m2["year"].isin([2015, 2016, 2017])]
@@ -39,7 +38,6 @@ def main():
 
     from functools import lru_cache
     import time
-    import pandas as pd
 
     @lru_cache(maxsize=None)
     def api_actions(app):
@@ -54,7 +52,7 @@ def main():
 
     print(api_actions("12190351"))
 
-    oa = pd.read_csv((ROOT / "data/raw/office_actions.csv.zip"),
+    oa = pd.read_csv(ROOT / "data/raw/office_actions.csv.zip",
                      usecols=["app_id", "mail_dt", "document_cd", "rejection_102", "rejection_103"])
     oa["app_id"] = oa["app_id"].astype(str).str.zfill(8)
     oa["mail_dt"] = pd.to_datetime(oa["mail_dt"], errors="coerce")
@@ -77,7 +75,7 @@ def main():
     print("Agreement 102:", (ok["ds_102"] == ok["api_102"]).mean())
     print("Agreement 103:", (ok["ds_103"] == ok["api_103"]).mean())
 
-    meta = pd.read_feather((ROOT / "data/raw/hupd_metadata_2022-02-22.feather"),
+    meta = pd.read_feather(ROOT / "data/raw/hupd_metadata_2022-02-22.feather",
                            columns=["application_number", "filing_date", "main_ipcr_label"])
     meta["application_number"] = meta["application_number"].astype(str).str.zfill(8)
     meta["year"] = pd.to_datetime(meta["filing_date"]).dt.year
@@ -107,7 +105,7 @@ def main():
                                       api_102_rows=("sec102_row", "max")).reset_index()
 
     flags = ["header_missing", "fp_missing", "rejection_fp_mismatch", "closing_missing"]
-    oa_f = pd.read_csv((ROOT / "data/raw/office_actions.csv.zip"),
+    oa_f = pd.read_csv(ROOT / "data/raw/office_actions.csv.zip",
                        usecols=["app_id", "mail_dt", "document_cd", "rejection_102", "rejection_103"] + flags)
     oa_f["app_id"] = oa_f["app_id"].astype(str).str.zfill(8)
     oa_f["mail_dt"] = pd.to_datetime(oa_f["mail_dt"], errors="coerce")
@@ -191,6 +189,7 @@ def main():
     print(pd.concat(api_yes, ignore_index=True).value_counts())
     print("\nDataset says 102, API (rejected only) says no:")
     print(pd.concat(ds_yes, ignore_index=True).value_counts().head(15))
+
 
 if __name__ == "__main__":
     main()

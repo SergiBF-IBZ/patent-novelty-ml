@@ -50,7 +50,6 @@ import argparse
 import re
 from functools import lru_cache
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
 import numpy as np
 import pandas as pd
@@ -58,6 +57,7 @@ from nltk.corpus import stopwords
 from nltk.stem.snowball import SnowballStemmer
 
 from patent_novelty.config import ROOT
+from patent_novelty.data.io import write_parquet
 TEXT_DIR = ROOT / "data" / "text"
 VALIDATION_DIR = ROOT / "data" / "validation"
 SCORE_YEARS = (2008, 2016)
@@ -76,7 +76,6 @@ ZENODO_COLUMNS = {
 _STOPWORDS = frozenset(stopwords.words("english"))
 _stem = lru_cache(maxsize=2_000_000)(SnowballStemmer("english").stem)
 
-# ── Text preprocessing ────────────────────────────────────────────────────────
 
 _TOKEN = re.compile(r"[a-z0-9][a-z0-9-]*[a-z0-9]+|[a-z0-9]")
 _NUMBER_ONLY = re.compile(r"[0-9-]+")
@@ -104,8 +103,6 @@ def ngrams(tokens: list[str], n: int) -> set[str]:
         return set(tokens)
     return {" ".join(tokens[i:i + n]) for i in range(len(tokens) - n + 1)}
 
-
-# ── Data loading ──────────────────────────────────────────────────────────────
 
 def load_text_corpus(text_dir: Path) -> pd.DataFrame:
     """Load all text_YYYY.parquet files; return application_number + text."""
@@ -144,8 +141,6 @@ def normalise_patent_number(s: pd.Series) -> pd.Series:
     digits = s.astype("string").str.replace(r"\D", "", regex=True).str.lstrip("0")
     return digits.where(digits.str.len() > 0)
 
-
-# ── N-gram statistics ─────────────────────────────────────────────────────────
 
 # One packed int per n-gram keeps memory at a single dict per n:
 #   bits 0-5   first year - YEAR_BASE   (earliest filing year with the n-gram)
@@ -194,8 +189,6 @@ def build_ngram_stats(corpus: pd.DataFrame) -> dict[int, dict[str, int]]:
     return stats
 
 
-# ── Scoring ───────────────────────────────────────────────────────────────────
-
 def score_application(text: str, year: int, stats: dict, last_year: int) -> dict:
     """Return new_* counts and reuse_* scores for one application."""
     tokens = preprocess(text)
@@ -213,8 +206,6 @@ def score_application(text: str, year: int, stats: dict, last_year: int) -> dict
         )
     return out
 
-
-# ── Correlation with Zenodo ───────────────────────────────────────────────────
 
 def correlate_zenodo(result: pd.DataFrame, apps_meta: pd.DataFrame,
                      zenodo_path: Path, out_path: Path) -> pd.DataFrame | None:
@@ -255,17 +246,6 @@ def correlate_zenodo(result: pd.DataFrame, apps_meta: pd.DataFrame,
     print(f"\nZenodo correlation ({len(merged):,} shared granted patents) → {out_path}")
     print(corr.to_string(index=False, float_format=lambda x: f"{x:.3f}"))
     return corr
-
-
-# ── Main pipeline ─────────────────────────────────────────────────────────────
-
-def write_parquet(df: pd.DataFrame, output: Path) -> None:
-    """Write atomically (stage in the target folder, then rename)."""
-    output.parent.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(dir=output.parent) as tmp:
-        staged = Path(tmp) / output.name
-        df.to_parquet(staged, index=False)
-        staged.replace(output)
 
 
 def build_new_words(root: Path, text_dir: Path, output: Path, reuse_output: Path,

@@ -55,7 +55,7 @@ def main():
         print(f"features/{path.name}: {ids.isin(keep).sum():,} rows")
 
     # Text vectors: keep the sampled rows and a matching ID file.
-    vectors = sorted((DATA / "vectors").glob("*.npy")) if (DATA / "vectors").is_dir() else []
+    vectors = sorted((DATA / "vectors").glob("*.npy"))
     if vectors:
         (OUT / "vectors").mkdir()
     for path in vectors:

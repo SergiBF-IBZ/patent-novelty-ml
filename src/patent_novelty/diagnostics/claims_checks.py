@@ -2,6 +2,7 @@
 
 from patent_novelty.config import ROOT
 
+
 def main():
     import argparse
     argparse.ArgumentParser(description=__doc__).parse_args()
@@ -10,9 +11,7 @@ def main():
     import pandas as pd
     from patent_novelty.diagnostics.output import display
 
-    from patent_novelty.config import ROOT as root
-
-    claims = pd.read_parquet(root / "data/features/claims_basic.parquet")
+    claims = pd.read_parquet(ROOT / "data/features/claims_basic.parquet")
     features = claims.drop(columns="application_number")
     labels = {
         "n_claims": "Substantive claims",
@@ -51,7 +50,7 @@ def main():
 
     from patent_novelty.diagnostics.citation_age import citation_ages
 
-    citations = citation_ages(root / "data/raw")
+    citations = citation_ages(ROOT / "data/raw")
     dated = citations.dropna(subset=["age_years"])
     summary_age = citations.groupby("block").agg(
         citing_apps=("app_id", "nunique"),
@@ -86,8 +85,9 @@ def main():
     ax.set(xlim=(0, max(25, window + 5)), ylim=(0, 1.02), xlabel="Filing age of cited document (years)",
            ylabel="Share of dated citations")
     ax.legend(loc="lower right", frameon=False)
-    plt.savefig(root / "results" / "diagnostics" / "claims_checks.png", dpi=160, bbox_inches="tight")
+    plt.savefig(ROOT / "results" / "diagnostics" / "claims_checks.png", dpi=160, bbox_inches="tight")
     plt.close()
+
 
 if __name__ == "__main__":
     main()

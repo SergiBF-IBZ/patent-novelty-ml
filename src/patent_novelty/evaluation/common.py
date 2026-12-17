@@ -47,21 +47,23 @@ def load_table(feature_names, all_rows):
     return apps, groups
 
 
-def make_model(numeric_cols, C, *, controls=True):
-    """Logistic regression with standardised features and optional controls."""
+def make_preprocessor(numeric_cols, *, controls=True):
+    """Impute and scale numeric inputs, and one-hot encode optional controls."""
     categorical = CATEGORICAL if controls else []
     numeric = BINARY + numeric_cols if controls else numeric_cols
-    # 1. Prepare numeric and categorical inputs separately.
     numeric_transform = make_pipeline(
         SimpleImputer(strategy="median", add_indicator=True),
         StandardScaler(),
     )
-    preprocessing = ColumnTransformer([
+    return ColumnTransformer([
         ("cat", OneHotEncoder(handle_unknown="ignore"), categorical),
         ("num", numeric_transform, numeric),
     ])
 
-    # 2. Keep the original library solver and class weighting.
+
+def make_model(numeric_cols, C, *, controls=True):
+    """Logistic regression with standardised features and optional controls."""
+    preprocessing = make_preprocessor(numeric_cols, controls=controls)
     classifier = LogisticRegression(C=C, class_weight="balanced", max_iter=2000)
 
     # Step names are part of the saved-model interface.

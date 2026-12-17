@@ -1,0 +1,15 @@
+# CPU tabular training: versions used for the local literature-tree experiment.
+# Python 3.12; fresh-environment verification is documented in docs/training-environment.md.
+numpy==1.26.4
+pandas==2.2.2
+pyarrow==16.1.0
+scipy==1.13.1
+scikit-learn==1.6.1
+joblib==1.4.2
+threadpoolctl==3.5.0
+
+# Required by literature-feature parsing and its checks.
+networkx==3.3
+
+# CPU checks for the downstream PyTorch MLP (not CUDA/Qwen training).
+torch==2.5.1

@@ -2,8 +2,9 @@
 
 Read **[report.pdf](report.pdf)**. Edit **[main.tex](main.tex)**.
 The main text is limited to four pages; ethics, references and appendices follow.
-Daniela's missing numerical results are intentionally blank. This is a draft for
-team review, not a completed submission.
+The literature-measure results, matched boosted-tree comparison and within-field
+analysis are included. Final team review and the submission checks below remain
+outstanding.
 
 ## Build from saved results
 
@@ -31,33 +32,36 @@ It does not alter training results. Compiler logs and previews belong in ignored
 `.build/`. The final table's source rows are recorded in
 `results/results_report_table.csv`; unavailable values have `status=pending`.
 
-## Complete Daniela's part
+## Literature-measure evidence
 
-Once her files arrive, put the three `results_replication_*.csv` exports in
-`results/`. With the feature Parquets available, the requested predictive run is:
+The three `results/results_replication_*.csv` exports contain the association
+and field-distribution results discussed in the report. The combined logistic
+comparison is saved in
+`results/results_controls_claims_basic_familiarity_foster_new_words.csv`.
+With the required feature Parquets available, reproduce these analyses with:
 
 ```sh
+python run.py replication
 python run.py baseline --features claims_basic familiarity foster new_words
 ```
 
-The report builder reads the default output
-`results_controls_claims_basic_familiarity_foster_new_words.csv` automatically.
-It fills the per-family rows and the combined row; missing files leave blank cells,
-while duplicate or malformed selections fail loudly. The individual family rows
-include controls but not claim statistics. For matched incremental effects of each
-family beyond claims, run explicit ablations separately and document their samples.
+The report builder reads the individual-family and combined logistic outputs.
+Individual-family rows include controls but not claim statistics; they are not
+matched ablations of each family beyond claims. The main table also includes
+matched boosted trees with and without all literature measures. Their saved
+outputs, regeneration commands and within-field evaluation are documented in
+[the literature-tree guide](../docs/literature-trees.md).
 
-The association results need scientific review, not automatic prose generation:
-check signs, effect sizes, uncertainty, field differences and adaptation choices.
-Then replace the reserved appendix cells and the pending-results prose in `main.tex`,
-and revise the abstract and conclusion if the new evidence changes them. Do not
-reuse the old `11_new_words.ipynb` correlations for the current implementation.
+Association estimates and predictive AUC answer different questions. Interpret
+signs, effect sizes, uncertainty and field differences alongside the adaptations
+of the original measures. Combined predictive gains cannot be assigned to a
+single measure family without additional ablations.
 
 ## Before submission
 
-1. Integrate and interpret Daniela's exports.
-2. Verify the Qwen snapshots against original cluster metrics, or omit those numbers.
-3. Supply a data-snapshot URL and checksum; test the core pipeline in its documented environment.
+1. Check that the documentation and saved result sources match the final report.
+2. Keep the [Qwen verification scope](../docs/qwen-evidence.md) explicit: local metrics exports are checked, but raw predictions were unavailable for independent rescoring.
+3. Include the team OneDrive/SharePoint link in the final handoff; verify grader access and required files using [the data guide](../docs/data.md). Test the core pipeline in its documented environment. A second data upload is unnecessary; checksums are recommended for exact-version verification.
 4. Have all authors review the scientific claims, author details and AI-use disclosure.
 5. Freeze the approved repository commit and fill `submission.json` with its URL.
 6. Run `python run.py check --strict`, rebuild and inspect the final PDF.

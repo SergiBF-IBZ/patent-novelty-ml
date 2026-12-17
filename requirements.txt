@@ -1,16 +1,9 @@
-# Python 3.14
-numpy==2.4.6
-pandas==3.0.3
-pyarrow==23.0.1
-scipy==1.18.0
-scikit-learn==1.9.0
-matplotlib==3.11.0
-joblib==1.5.3
-threadpoolctl==3.5.0
-networkx==3.6.1
-nltk==3.10.0
-filelock==3.29.4
+# Python 3.12 CPU environment. See docs/training-environment.md for verification scope.
+# CUDA/distributed and Qwen/LoRA training still require cluster-specific verification.
+-r requirements-cpu.txt
+matplotlib==3.10.0
+nltk==3.9.1
+filelock==3.13.1
 pyUSPTO==0.6.2
-torch==2.15.0
-transformers==5.3.0   # Documented in docs/patentsberta.md; full GPU environment still needs verification
+transformers==5.3.0
 jupyter                 # notebooks only

@@ -1,8 +1,11 @@
 {
   "final_commit_url": "",
-  "data_snapshot_url": "",
+  "data_snapshot_url": "https://epflch-my.sharepoint.com/:f:/g/personal/sergi_bonedferrer_epfl_ch/IgBDHEBScrPQT7NonhVsXIcRAWxsVUaQHu_CPfBDpm-9zjc?e=MhUT3h",
   "data_snapshot_sha256": "",
   "training_environment_verified": false,
-  "qwen_cluster_metrics_verified": false,
-  "authors_reviewed_report_and_ai_disclosure": false
+  "qwen_cluster_metrics_verified": true,
+  "authors_reviewed_report_and_ai_disclosure": false,
+  "cpu_training_environment_verified": true,
+  "gpu_training_environment_verified": false,
+  "training_verification_note": "See docs/training-environment.md; CPU installation/tests and sampled training checked, GPU retraining not verified."
 }

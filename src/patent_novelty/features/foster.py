@@ -43,9 +43,9 @@ Usage (from the repository root):
 
 import argparse
 import math
+from itertools import combinations
 import zipfile
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
 import networkx as nx
 import numpy as np
@@ -54,6 +54,8 @@ from networkx.algorithms.community import louvain_communities
 from scipy import sparse
 
 from patent_novelty.config import ROOT
+from patent_novelty.data.io import write_parquet
+from patent_novelty.features.familiarity import _subclasses_from_ipcr as parse_ipcr_labels
 RAW = ROOT / "data" / "raw"
 FIELDS = ("G06F", "H01L", "A61K")
 YEARS = (2008, 2016)
@@ -61,28 +63,6 @@ POOL_YEARS = (1976, 2016)
 SUBCLASS_PATTERN = r"[A-H][0-9]{2}[A-Z]"
 LOUVAIN_SEED = 42
 SCORE_COLUMNS = ["configurational", "structural", "atypicality", "obscurity", "peculiarity"]
-
-
-# ── Data loading ──────────────────────────────────────────────────────────────
-
-def parse_ipcr_labels(raw) -> list[str]:
-    """Return deduplicated 4-char IPC subclass codes from an ipcr_labels value.
-
-    Format: 'C07D21378, A61K314415' (comma-separated; first 4 chars = subclass).
-    """
-    if isinstance(raw, (list, tuple, np.ndarray)):
-        tokens = [str(t) for t in raw]
-    elif isinstance(raw, str):
-        tokens = raw.replace("|", ",").split(",")
-    else:
-        return []
-    codes = []
-    for token in tokens:
-        code = token.strip()[:4].upper()
-        if (len(code) == 4 and code[0].isalpha()
-                and code[1:3].isdigit() and code[3].isalpha()):
-            codes.append(code)
-    return list(dict.fromkeys(codes))
 
 
 def load_patentsview_pool(raw: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -134,9 +114,10 @@ def load_patentsview_pool(raw: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
     rows = rows.merge(app, on="patent_id", how="inner")
     rows["subclass_code"] = rows["subclass_code"].astype("category")
 
-    keys = (rows.sort_values("subclass_code")
+    keys = (rows.assign(subclass_code=rows["subclass_code"].astype(str))
+                .sort_values("subclass_code")
                 .groupby("patent_id", sort=False, observed=True)["subclass_code"]
-                .agg(lambda s: " ".join(s.astype(str))))
+                .agg(" ".join))
     patents = (main.merge(app, on="patent_id", how="inner")
                    .merge(keys.rename("key"), left_on="patent_id", right_index=True))
     print(f"PatentsView pool: {len(patents):,} patents, "
@@ -173,8 +154,6 @@ def load_applications(root: Path) -> pd.DataFrame:
     print(f"Applications in scope ({'/'.join(FIELDS)}, {YEARS[0]}–{YEARS[1]}): {len(apps):,}")
     return apps[["application_number", "year", "main", "subclasses"]].reset_index(drop=True)
 
-
-# ── Network snapshot ──────────────────────────────────────────────────────────
 
 def build_snapshot(rows: pd.DataFrame, patents: pd.DataFrame, pair_events: pd.DataFrame,
                    year: int, mains: set[str], structural: bool) -> dict:
@@ -231,8 +210,6 @@ def build_snapshot(rows: pd.DataFrame, patents: pd.DataFrame, pair_events: pd.Da
     }
 
 
-# ── Scoring ───────────────────────────────────────────────────────────────────
-
 def weighted_median(values: np.ndarray, weights: np.ndarray) -> float:
     """Median of `values` repeated `weights` times (same convention as np.median)."""
     order = np.argsort(values, kind="stable")
@@ -275,7 +252,7 @@ def score_application(subs: tuple, main: str, state: dict, config_cache: dict,
     comb = sum(degree.get(s, 0) / p_k[s] for s in subs if p_k.get(s, 0) > 0)
     out["peculiarity"] = n / comb if comb > 0 else None
 
-    pairs = [(subs[i], subs[j]) for i in range(n) for j in range(i + 1, n)]
+    pairs = list(combinations(subs, 2))
     if structural:
         comm = state["communities"]
         cross = sum(comm.get(a, ("unseen", a)) != comm.get(b, ("unseen", b)) for a, b in pairs)
@@ -295,8 +272,6 @@ def score_application(subs: tuple, main: str, state: dict, config_cache: dict,
         out["atypicality"] = -float(np.percentile(z, 10))
     return out
 
-
-# ── Main pipeline ─────────────────────────────────────────────────────────────
 
 def build_foster(root: Path, raw: Path, output: Path, limit: int | None = None,
                  structural: bool = True) -> None:
@@ -331,11 +306,7 @@ def build_foster(root: Path, raw: Path, output: Path, limit: int | None = None,
                                         if structural or c != "structural"]
     result = result[columns]
 
-    output.parent.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(dir=output.parent) as tmp:
-        staged = Path(tmp) / output.name
-        result.to_parquet(staged, index=False)
-        staged.replace(output)
+    write_parquet(result, output)
 
     print(f"Done: {len(result):,} applications → {output}")
     print(result[columns[1:]].describe().T.to_string())

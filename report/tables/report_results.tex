@@ -1,30 +1,35 @@
 \begin{table*}[t]
 \centering\small
-\caption{Test ROC-AUC on the held-out test period (pre-AIA: 2012--15 March 2013; post-AIA: 2016). Literature rows include controls; the combined row also adds claim statistics. Text models include controls and claim statistics. Examiner rows use controls, claim statistics and examiner strictness, but no text. The text-model test cohorts (66,720 / 58,382) are slightly smaller than the baseline cohorts (66,803 / 58,522), so differences across groups are descriptive. Baseline 95\% bootstrap intervals are about $\pm$0.004.}
+\caption{Test ROC-AUC by period and rejection ground. Parentheses denote MLP hidden-layer widths. Claims/context models use slightly smaller test cohorts (Appendix~\ref{app:impl}); cross-cohort comparisons are descriptive.}
 \label{tab:report}
-\begin{tabular}{lcccc}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{3.9cm}p{7.1cm}rrrr}
 \toprule
-Model & Pre-AIA \S102 & Pre-AIA \S103 & Post-AIA \S102 & Post-AIA \S103 \\
+Architecture & Input features & \multicolumn{2}{c}{Pre-AIA} & \multicolumn{2}{c}{Post-AIA} \\
+ & & \S102 & \S103 & \S102 & \S103 \\
 \midrule
-\multicolumn{5}{l}{\textit{Basic predictors}} \\
-Constant score & 0.500 & 0.500 & 0.500 & 0.500 \\
-Controls & 0.568 & 0.599 & 0.589 & 0.594 \\
-Controls + claim statistics & 0.615 & 0.615 & 0.637 & 0.616 \\
+\multicolumn{6}{l}{\textit{Basic predictors}} \\
+Constant predictor & None & 0.500 & 0.500 & 0.500 & 0.500 \\
+Logistic regression & Controls & 0.568 & 0.599 & 0.589 & 0.594 \\
+Logistic regression & Controls + claim statistics & 0.615 & 0.615 & 0.637 & 0.616 \\
+Gradient-boosted trees & Controls + claim statistics & 0.631 & 0.623 & 0.646 & 0.626 \\
 \midrule
-\multicolumn{5}{l}{\textit{Literature measures with controls}} \\
-Familiarity & 0.569 & 0.617 & 0.592 & 0.605 \\
-Foster measures & 0.569 & 0.614 & 0.592 & 0.598 \\
-New-word counts & 0.575 & 0.603 & 0.604 & 0.600 \\
-All measures + claim statistics & 0.616 & 0.630 & 0.638 & 0.623 \\
+\multicolumn{6}{l}{\textit{Literature measures with controls}} \\
+Logistic regression & Controls + familiarity & 0.569 & 0.617 & 0.592 & 0.605 \\
+Logistic regression & Controls + Foster measures & 0.569 & 0.614 & 0.592 & 0.598 \\
+Logistic regression & Controls + new-word counts & 0.575 & 0.603 & 0.604 & 0.600 \\
+Logistic regression & Controls + claim statistics + all novelty measures & 0.616 & 0.630 & 0.638 & 0.623 \\
+Gradient-boosted trees & Controls + claim statistics + all novelty measures & 0.634 & 0.634 & 0.652 & 0.635 \\
 \midrule
-\multicolumn{5}{l}{\textit{Application text and retrieved evidence}} \\
-Title/abstract embedding MLP & 0.645 & 0.660 & 0.663 & 0.665 \\
-Claims-text ensemble & 0.668 & 0.678 & 0.686 & 0.681 \\
-+ validation-selected context & 0.669 & 0.683 & 0.688 & 0.687 \\
+\multicolumn{6}{l}{\textit{Application text and retrieved evidence}} \\
+Logistic regression & Controls + claim statistics + title/abstract embedding & 0.632 & 0.656 & 0.658 & 0.657 \\
+MLP (256, 64) & Controls + claim statistics + title/abstract embedding & 0.645 & 0.660 & 0.663 & 0.665 \\
+Branched MLP ensemble & Controls + claim statistics + two text embeddings & 0.668 & 0.678 & 0.686 & 0.681 \\
+Context MLP ensemble & Same inputs + retrieved context; similarity features for attention variant & 0.669 & 0.683 & 0.688 & 0.687 \\
 \midrule
-\multicolumn{5}{l}{\textit{Examiner-conditioned predictors}} \\
-Controls + claims + examiner (LR) & 0.678 & 0.766 & 0.718 & 0.770 \\
-Controls + claims + examiner (MLP) & 0.696 & 0.770 & 0.728 & 0.777 \\
+\multicolumn{6}{l}{\textit{Examiner-conditioned predictors}} \\
+Logistic regression & Controls + claim statistics + examiner history & 0.678 & 0.766 & 0.718 & 0.770 \\
+MLP (64) & Controls + claim statistics + examiner history & 0.696 & 0.770 & 0.728 & 0.777 \\
 \bottomrule
 \end{tabular}
 \end{table*}

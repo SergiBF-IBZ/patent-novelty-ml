@@ -14,12 +14,15 @@ ROWS = [
     ('Constant score', 'results_controls_claims_basic.csv', 'model', 'majority'),
     ('Controls', 'results_controls_claims_basic.csv', 'model', 'controls'),
     ('Controls + claim statistics', 'results_controls_claims_basic.csv', 'model', 'controls + claims_basic'),
+    ('Controls + claim statistics (trees)', 'results_literature_trees.csv', 'features', 'basic'),
     ('Literature measures with controls', None, None, None),
     ('Familiarity', CLASSIC, 'model', 'controls + familiarity'),
     ('Foster measures', CLASSIC, 'model', 'controls + foster'),
     ('New-word counts', CLASSIC, 'model', 'controls + new_words'),
     ('All measures + claim statistics', CLASSIC, 'model', 'controls + all features'),
+    ('All measures + claim statistics (trees)', 'results_literature_trees.csv', 'features', 'literature'),
     ('Application text and retrieved evidence', None, None, None),
+    ('Title/abstract embedding LR', 'results_patentsberta_logistic.csv', 'features', 'controls_claims_embeddings'),
     ('Title/abstract embedding MLP', 'results_patentsberta_tuned.csv', 'features', 'controls_claims_embeddings'),
     ('Claims-text ensemble', 'results_additional_summary.csv', 'role', 'claims_text'),
     ('+ validation-selected context', 'results_additional_summary.csv', 'role', 'validation_selected'),
@@ -29,14 +32,35 @@ ROWS = [
 ]
 
 
+# Keep classifier architecture separate from the information supplied to it.
+TABLE_MODELS = {
+    'Constant score': ('Constant predictor', 'None'),
+    'Controls': ('Logistic regression', 'Controls'),
+    'Controls + claim statistics': ('Logistic regression', 'Controls + claim statistics'),
+    'Controls + claim statistics (trees)': ('Gradient-boosted trees', 'Controls + claim statistics'),
+    'All measures + claim statistics (trees)': ('Gradient-boosted trees', 'Controls + claim statistics + all novelty measures'),
+    'Title/abstract embedding LR': ('Logistic regression', 'Controls + claim statistics + title/abstract embedding'),
+    'Familiarity': ('Logistic regression', 'Controls + familiarity'),
+    'Foster measures': ('Logistic regression', 'Controls + Foster measures'),
+    'New-word counts': ('Logistic regression', 'Controls + new-word counts'),
+    'All measures + claim statistics': ('Logistic regression', 'Controls + claim statistics + all novelty measures'),
+    'Title/abstract embedding MLP': ('MLP (256, 64)', 'Controls + claim statistics + title/abstract embedding'),
+    'Claims-text ensemble': ('Branched MLP ensemble', 'Controls + claim statistics + two text embeddings'),
+    '+ validation-selected context': ('Context MLP ensemble', 'Same inputs + retrieved context; similarity features for attention variant'),
+    'Controls + claims + examiner (LR)': ('Logistic regression', 'Controls + claim statistics + examiner history'),
+    'Controls + claims + examiner (MLP)': ('MLP (64)', 'Controls + claim statistics + examiner history'),
+}
+
+
 def result_table():
     body, evidence = [], []
     for label, filename, column, value in ROWS:
         if filename is None:
             if body:
                 body.append(r'\midrule')
-            body.append(r'\multicolumn{5}{l}{\textit{' + label + r'}} \\')
+            body.append(r'\multicolumn{6}{l}{\textit{' + label + r'}} \\')
             continue
+        architecture, features = TABLE_MODELS[label]
         path = ROOT / 'results' / filename
         if not path.exists() and filename != CLASSIC:
             raise FileNotFoundError(path)
@@ -49,14 +73,16 @@ def result_table():
             r = matches[0] if matches else {}
             auc = r.get('test_auc', '')
             cells.append(f'{float(auc):.3f}' if auc else r'\pending')
-            evidence.append(dict(label=label, block=block, target=target, test_auc=auc,
+            evidence.append(dict(label=label, architecture=architecture, features=features, block=block, target=target, test_auc=auc,
                                  source_csv=filename, selector_column=column, selector_value=value,
                                  n_test=r.get('n_test', ''), status='available' if auc else 'pending'))
-        body.append(label + ' & ' + ' & '.join(cells) + r' \\')
+        body.append(architecture + ' & ' + features + ' & ' + ' & '.join(cells) + r' \\')
     lines = [r'\begin{table*}[t]', r'\centering\small',
-             r'\caption{Test ROC-AUC on the held-out test period (pre-AIA: 2012--15 March 2013; post-AIA: 2016). Literature rows include controls; the combined row also adds claim statistics. Text models include controls and claim statistics. Examiner rows use controls, claim statistics and examiner strictness, but no text. The text-model test cohorts (66,720 / 58,382) are slightly smaller than the baseline cohorts (66,803 / 58,522), so differences across groups are descriptive. Baseline 95\% bootstrap intervals are about $\pm$0.004.}',
-             r'\label{tab:report}', r'\begin{tabular}{lcccc}', r'\toprule',
-             r'Model & Pre-AIA \S102 & Pre-AIA \S103 & Post-AIA \S102 & Post-AIA \S103 \\',
+             r'\caption{Test ROC-AUC by period and rejection ground. Parentheses denote MLP hidden-layer widths. Claims/context models use slightly smaller test cohorts (Appendix~\ref{app:impl}); cross-cohort comparisons are descriptive.}',
+             r'\label{tab:report}', r'\setlength{\tabcolsep}{4pt}',
+             r'\begin{tabular}{p{3.9cm}p{7.1cm}rrrr}', r'\toprule',
+             r'Architecture & Input features & \multicolumn{2}{c}{Pre-AIA} & \multicolumn{2}{c}{Post-AIA} \\',
+             r' & & \S102 & \S103 & \S102 & \S103 \\',
              r'\midrule', *body, r'\bottomrule', r'\end{tabular}', r'\end{table*}']
     (ROOT / 'report/tables/report_results.tex').write_text('\n'.join(lines) + '\n')
     with (ROOT / 'results/results_report_table.csv').open('w', newline='') as stream:

@@ -22,7 +22,6 @@ API = ROOT / "data" / "api"
 OUT = ROOT / "data" / "processed"
 FLAGS = ["header_missing", "form_paragraph_missing", "reject_form_missmatch", "closing_missing"]
 
-# 1. Read all downloaded batches into one table
 
 def main():
     import argparse
@@ -32,15 +31,13 @@ def main():
     rows["app"] = rows["app"].astype(str).str.zfill(8)
     print(f"API rows: {len(rows):,} for {rows['app'].nunique():,} applications")
 
-    # 2. Keep only non-final letters (CTNF)
     ctnf = rows[rows["legacy_document_code_identifier"] == "CTNF"].copy()
     ctnf["date"] = pd.to_datetime(ctnf["submission_date"], utc=True).dt.tz_localize(None).dt.normalize()
 
-    # 3. Keep only the rows of each application's first non-final letter
+    # Keep only the rows of each application's first non-final letter
     first_date = ctnf.groupby("app")["date"].transform("min")
     first = ctnf[ctnf["date"] == first_date].copy()
 
-    # 4. Row-level indicators, then one row per application
     section = first["legal_section_code"].astype(str)
     rejected = first["action_type_category"].astype(str) == "rejected"
     first["is102"] = section.str.startswith("102") & rejected
@@ -60,7 +57,6 @@ def main():
     labels.to_parquet(OUT / "labels_post_aia.parquet", index=False)
     print(f"Saved {len(labels):,} applications to {OUT / 'labels_post_aia.parquet'}")
 
-    # 5. Checks for issue #1
     targets = pd.read_csv(ROOT / "data" / "api_targets.csv", dtype={"application_number": str})
     targets["application_number"] = targets["application_number"].str.zfill(8)
     targets["filing_year"] = pd.to_datetime(targets["filing_date"]).dt.year

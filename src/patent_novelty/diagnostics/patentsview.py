@@ -2,6 +2,7 @@
 
 from patent_novelty.config import ROOT
 
+
 def main():
     import argparse
     argparse.ArgumentParser(description=__doc__).parse_args()
@@ -11,9 +12,7 @@ def main():
     import pandas as pd
     from patent_novelty.diagnostics.output import display
 
-    from patent_novelty.config import ROOT as root
-
-    RAW = root / "data" / "raw"
+    RAW = ROOT / "data" / "raw"
 
     # Columns: app_id, citation_pat_pgpub_id, parsed, ifw_number, action_type,
     #          action_subtype, form892, form1449, citation_in_oa
@@ -68,6 +67,7 @@ def main():
         "Valid rows (1976–2016)": [len(matched_valid)],
     }, index=["IPC ↔ applications"])
     display(summary_join)
+
 
 if __name__ == "__main__":
     main()

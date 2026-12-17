@@ -6,6 +6,7 @@ medians; this diagnostic is not the predictive evaluation pipeline.
 
 from patent_novelty.config import ROOT
 
+
 def main():
     import argparse
     from pathlib import Path
@@ -26,15 +27,13 @@ def main():
     from sklearn.pipeline import make_pipeline
     from sklearn.preprocessing import StandardScaler
 
-    from patent_novelty.config import ROOT as root
-
     FIELDS = ["G06F", "H01L", "A61K"]
     BLOCKS = {"pre": "Pre-AIA", "post": "Post-AIA"}
     SEED = 42
 
-    apps = pd.read_parquet(root / "data" / "processed" / "applications.parquet")
+    apps = pd.read_parquet(ROOT / "data" / "processed" / "applications.parquet")
     apps = apps[~apps["parse_flag"]].copy()
-    claims = pd.read_parquet(root / "data" / "features" / "claims_basic.parquet",
+    claims = pd.read_parquet(ROOT / "data" / "features" / "claims_basic.parquet",
                              columns=["application_number", "n_claims", "claim_1_words"])
     apps = apps.merge(claims, on="application_number", how="left")
 
@@ -55,7 +54,7 @@ def main():
     print(f"{len(apps):,} labelled applications (main sample)")
     display(apps.groupby(["block", "split"])["filing_date"].agg(["min", "max", "size"]))
 
-    meta = pd.read_feather(root / "data" / "raw" / "hupd_metadata_2022-02-22.feather",
+    meta = pd.read_feather(ROOT / "data" / "raw" / "hupd_metadata_2022-02-22.feather",
                            columns=["application_number", "filing_date", "main_ipcr_label"])
     meta["filing_date"] = pd.to_datetime(meta["filing_date"])
     meta = meta[meta["main_ipcr_label"].astype(str).str[:4].isin(FIELDS)
@@ -211,6 +210,7 @@ def main():
     fig.savefig(out, dpi=200, bbox_inches="tight", facecolor="white")
     plt.close()
     print(f"Saved → {out}")
+
 
 if __name__ == "__main__":
     main()

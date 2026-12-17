@@ -1,49 +1,61 @@
-label,block,target,test_auc,source_csv,selector_column,selector_value,n_test,status
-Constant score,pre,y102,0.5,results_controls_claims_basic.csv,model,majority,66803,available
-Constant score,pre,y103,0.5,results_controls_claims_basic.csv,model,majority,66803,available
-Constant score,post,y102,0.5,results_controls_claims_basic.csv,model,majority,58522,available
-Constant score,post,y103,0.5,results_controls_claims_basic.csv,model,majority,58522,available
-Controls,pre,y102,0.5682,results_controls_claims_basic.csv,model,controls,66803,available
-Controls,pre,y103,0.5992,results_controls_claims_basic.csv,model,controls,66803,available
-Controls,post,y102,0.5891,results_controls_claims_basic.csv,model,controls,58522,available
-Controls,post,y103,0.5937,results_controls_claims_basic.csv,model,controls,58522,available
-Controls + claim statistics,pre,y102,0.6145,results_controls_claims_basic.csv,model,controls + claims_basic,66803,available
-Controls + claim statistics,pre,y103,0.6154,results_controls_claims_basic.csv,model,controls + claims_basic,66803,available
-Controls + claim statistics,post,y102,0.637,results_controls_claims_basic.csv,model,controls + claims_basic,58522,available
-Controls + claim statistics,post,y103,0.6161,results_controls_claims_basic.csv,model,controls + claims_basic,58522,available
-Familiarity,pre,y102,0.5689,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + familiarity,66803,available
-Familiarity,pre,y103,0.6173,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + familiarity,66803,available
-Familiarity,post,y102,0.5922,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + familiarity,58522,available
-Familiarity,post,y103,0.6054,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + familiarity,58522,available
-Foster measures,pre,y102,0.569,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + foster,66803,available
-Foster measures,pre,y103,0.6143,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + foster,66803,available
-Foster measures,post,y102,0.5921,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + foster,58522,available
-Foster measures,post,y103,0.5981,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + foster,58522,available
-New-word counts,pre,y102,0.5749,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + new_words,66803,available
-New-word counts,pre,y103,0.6028,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + new_words,66803,available
-New-word counts,post,y102,0.6044,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + new_words,58522,available
-New-word counts,post,y103,0.5999,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + new_words,58522,available
-All measures + claim statistics,pre,y102,0.6158,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + all features,66803,available
-All measures + claim statistics,pre,y103,0.6305,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + all features,66803,available
-All measures + claim statistics,post,y102,0.6382,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + all features,58522,available
-All measures + claim statistics,post,y103,0.6225,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + all features,58522,available
-Title/abstract embedding MLP,pre,y102,0.6449,results_patentsberta_tuned.csv,features,controls_claims_embeddings,66803,available
-Title/abstract embedding MLP,pre,y103,0.6604,results_patentsberta_tuned.csv,features,controls_claims_embeddings,66803,available
-Title/abstract embedding MLP,post,y102,0.6632,results_patentsberta_tuned.csv,features,controls_claims_embeddings,58522,available
-Title/abstract embedding MLP,post,y103,0.6652,results_patentsberta_tuned.csv,features,controls_claims_embeddings,58522,available
-Claims-text ensemble,pre,y102,0.668065,results_additional_summary.csv,role,claims_text,66720,available
-Claims-text ensemble,pre,y103,0.6784907,results_additional_summary.csv,role,claims_text,66720,available
-Claims-text ensemble,post,y102,0.686146,results_additional_summary.csv,role,claims_text,58382,available
-Claims-text ensemble,post,y103,0.6811555,results_additional_summary.csv,role,claims_text,58382,available
-+ validation-selected context,pre,y102,0.6691448,results_additional_summary.csv,role,validation_selected,66720,available
-+ validation-selected context,pre,y103,0.6834278,results_additional_summary.csv,role,validation_selected,66720,available
-+ validation-selected context,post,y102,0.6882021,results_additional_summary.csv,role,validation_selected,58382,available
-+ validation-selected context,post,y103,0.6870976,results_additional_summary.csv,role,validation_selected,58382,available
-Controls + claims + examiner (LR),pre,y102,0.6783,results_examiner.csv,model,controls + claims + examiner,,available
-Controls + claims + examiner (LR),pre,y103,0.766,results_examiner.csv,model,controls + claims + examiner,,available
-Controls + claims + examiner (LR),post,y102,0.7175,results_examiner.csv,model,controls + claims + examiner,,available
-Controls + claims + examiner (LR),post,y103,0.7701,results_examiner.csv,model,controls + claims + examiner,,available
-Controls + claims + examiner (MLP),pre,y102,0.6963,results_neural.csv,model,"neural network (64,)",,available
-Controls + claims + examiner (MLP),pre,y103,0.7704,results_neural.csv,model,"neural network (64,)",,available
-Controls + claims + examiner (MLP),post,y102,0.7284,results_neural.csv,model,"neural network (64,)",,available
-Controls + claims + examiner (MLP),post,y103,0.7773,results_neural.csv,model,"neural network (64,)",,available
+label,architecture,features,block,target,test_auc,source_csv,selector_column,selector_value,n_test,status
+Constant score,Constant predictor,None,pre,y102,0.5,results_controls_claims_basic.csv,model,majority,66803,available
+Constant score,Constant predictor,None,pre,y103,0.5,results_controls_claims_basic.csv,model,majority,66803,available
+Constant score,Constant predictor,None,post,y102,0.5,results_controls_claims_basic.csv,model,majority,58522,available
+Constant score,Constant predictor,None,post,y103,0.5,results_controls_claims_basic.csv,model,majority,58522,available
+Controls,Logistic regression,Controls,pre,y102,0.5682,results_controls_claims_basic.csv,model,controls,66803,available
+Controls,Logistic regression,Controls,pre,y103,0.5992,results_controls_claims_basic.csv,model,controls,66803,available
+Controls,Logistic regression,Controls,post,y102,0.5891,results_controls_claims_basic.csv,model,controls,58522,available
+Controls,Logistic regression,Controls,post,y103,0.5937,results_controls_claims_basic.csv,model,controls,58522,available
+Controls + claim statistics,Logistic regression,Controls + claim statistics,pre,y102,0.6145,results_controls_claims_basic.csv,model,controls + claims_basic,66803,available
+Controls + claim statistics,Logistic regression,Controls + claim statistics,pre,y103,0.6154,results_controls_claims_basic.csv,model,controls + claims_basic,66803,available
+Controls + claim statistics,Logistic regression,Controls + claim statistics,post,y102,0.637,results_controls_claims_basic.csv,model,controls + claims_basic,58522,available
+Controls + claim statistics,Logistic regression,Controls + claim statistics,post,y103,0.6161,results_controls_claims_basic.csv,model,controls + claims_basic,58522,available
+Controls + claim statistics (trees),Gradient-boosted trees,Controls + claim statistics,pre,y102,0.6307520287552726,results_literature_trees.csv,features,basic,66803,available
+Controls + claim statistics (trees),Gradient-boosted trees,Controls + claim statistics,pre,y103,0.6231512563776793,results_literature_trees.csv,features,basic,66803,available
+Controls + claim statistics (trees),Gradient-boosted trees,Controls + claim statistics,post,y102,0.6459119508640474,results_literature_trees.csv,features,basic,58522,available
+Controls + claim statistics (trees),Gradient-boosted trees,Controls + claim statistics,post,y103,0.6261092089368392,results_literature_trees.csv,features,basic,58522,available
+Familiarity,Logistic regression,Controls + familiarity,pre,y102,0.5689,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + familiarity,66803,available
+Familiarity,Logistic regression,Controls + familiarity,pre,y103,0.6173,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + familiarity,66803,available
+Familiarity,Logistic regression,Controls + familiarity,post,y102,0.5922,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + familiarity,58522,available
+Familiarity,Logistic regression,Controls + familiarity,post,y103,0.6054,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + familiarity,58522,available
+Foster measures,Logistic regression,Controls + Foster measures,pre,y102,0.569,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + foster,66803,available
+Foster measures,Logistic regression,Controls + Foster measures,pre,y103,0.6143,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + foster,66803,available
+Foster measures,Logistic regression,Controls + Foster measures,post,y102,0.5921,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + foster,58522,available
+Foster measures,Logistic regression,Controls + Foster measures,post,y103,0.5981,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + foster,58522,available
+New-word counts,Logistic regression,Controls + new-word counts,pre,y102,0.5749,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + new_words,66803,available
+New-word counts,Logistic regression,Controls + new-word counts,pre,y103,0.6028,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + new_words,66803,available
+New-word counts,Logistic regression,Controls + new-word counts,post,y102,0.6044,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + new_words,58522,available
+New-word counts,Logistic regression,Controls + new-word counts,post,y103,0.5999,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + new_words,58522,available
+All measures + claim statistics,Logistic regression,Controls + claim statistics + all novelty measures,pre,y102,0.6158,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + all features,66803,available
+All measures + claim statistics,Logistic regression,Controls + claim statistics + all novelty measures,pre,y103,0.6305,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + all features,66803,available
+All measures + claim statistics,Logistic regression,Controls + claim statistics + all novelty measures,post,y102,0.6382,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + all features,58522,available
+All measures + claim statistics,Logistic regression,Controls + claim statistics + all novelty measures,post,y103,0.6225,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + all features,58522,available
+All measures + claim statistics (trees),Gradient-boosted trees,Controls + claim statistics + all novelty measures,pre,y102,0.634416305561371,results_literature_trees.csv,features,literature,66803,available
+All measures + claim statistics (trees),Gradient-boosted trees,Controls + claim statistics + all novelty measures,pre,y103,0.6337233525405879,results_literature_trees.csv,features,literature,66803,available
+All measures + claim statistics (trees),Gradient-boosted trees,Controls + claim statistics + all novelty measures,post,y102,0.6515672354346308,results_literature_trees.csv,features,literature,58522,available
+All measures + claim statistics (trees),Gradient-boosted trees,Controls + claim statistics + all novelty measures,post,y103,0.6354713890716921,results_literature_trees.csv,features,literature,58522,available
+Title/abstract embedding LR,Logistic regression,Controls + claim statistics + title/abstract embedding,pre,y102,0.6323,results_patentsberta_logistic.csv,features,controls_claims_embeddings,66803,available
+Title/abstract embedding LR,Logistic regression,Controls + claim statistics + title/abstract embedding,pre,y103,0.6557,results_patentsberta_logistic.csv,features,controls_claims_embeddings,66803,available
+Title/abstract embedding LR,Logistic regression,Controls + claim statistics + title/abstract embedding,post,y102,0.658,results_patentsberta_logistic.csv,features,controls_claims_embeddings,58522,available
+Title/abstract embedding LR,Logistic regression,Controls + claim statistics + title/abstract embedding,post,y103,0.6575,results_patentsberta_logistic.csv,features,controls_claims_embeddings,58522,available
+Title/abstract embedding MLP,"MLP (256, 64)",Controls + claim statistics + title/abstract embedding,pre,y102,0.6449,results_patentsberta_tuned.csv,features,controls_claims_embeddings,66803,available
+Title/abstract embedding MLP,"MLP (256, 64)",Controls + claim statistics + title/abstract embedding,pre,y103,0.6604,results_patentsberta_tuned.csv,features,controls_claims_embeddings,66803,available
+Title/abstract embedding MLP,"MLP (256, 64)",Controls + claim statistics + title/abstract embedding,post,y102,0.6632,results_patentsberta_tuned.csv,features,controls_claims_embeddings,58522,available
+Title/abstract embedding MLP,"MLP (256, 64)",Controls + claim statistics + title/abstract embedding,post,y103,0.6652,results_patentsberta_tuned.csv,features,controls_claims_embeddings,58522,available
+Claims-text ensemble,Branched MLP ensemble,Controls + claim statistics + two text embeddings,pre,y102,0.668065,results_additional_summary.csv,role,claims_text,66720,available
+Claims-text ensemble,Branched MLP ensemble,Controls + claim statistics + two text embeddings,pre,y103,0.6784907,results_additional_summary.csv,role,claims_text,66720,available
+Claims-text ensemble,Branched MLP ensemble,Controls + claim statistics + two text embeddings,post,y102,0.686146,results_additional_summary.csv,role,claims_text,58382,available
+Claims-text ensemble,Branched MLP ensemble,Controls + claim statistics + two text embeddings,post,y103,0.6811555,results_additional_summary.csv,role,claims_text,58382,available
++ validation-selected context,Context MLP ensemble,Same inputs + retrieved context; similarity features for attention variant,pre,y102,0.6691448,results_additional_summary.csv,role,validation_selected,66720,available
++ validation-selected context,Context MLP ensemble,Same inputs + retrieved context; similarity features for attention variant,pre,y103,0.6834278,results_additional_summary.csv,role,validation_selected,66720,available
++ validation-selected context,Context MLP ensemble,Same inputs + retrieved context; similarity features for attention variant,post,y102,0.6882021,results_additional_summary.csv,role,validation_selected,58382,available
++ validation-selected context,Context MLP ensemble,Same inputs + retrieved context; similarity features for attention variant,post,y103,0.6870976,results_additional_summary.csv,role,validation_selected,58382,available
+Controls + claims + examiner (LR),Logistic regression,Controls + claim statistics + examiner history,pre,y102,0.6783,results_examiner.csv,model,controls + claims + examiner,,available
+Controls + claims + examiner (LR),Logistic regression,Controls + claim statistics + examiner history,pre,y103,0.766,results_examiner.csv,model,controls + claims + examiner,,available
+Controls + claims + examiner (LR),Logistic regression,Controls + claim statistics + examiner history,post,y102,0.7175,results_examiner.csv,model,controls + claims + examiner,,available
+Controls + claims + examiner (LR),Logistic regression,Controls + claim statistics + examiner history,post,y103,0.7701,results_examiner.csv,model,controls + claims + examiner,,available
+Controls + claims + examiner (MLP),MLP (64),Controls + claim statistics + examiner history,pre,y102,0.6963,results_neural.csv,model,"neural network (64,)",,available
+Controls + claims + examiner (MLP),MLP (64),Controls + claim statistics + examiner history,pre,y103,0.7704,results_neural.csv,model,"neural network (64,)",,available
+Controls + claims + examiner (MLP),MLP (64),Controls + claim statistics + examiner history,post,y102,0.7284,results_neural.csv,model,"neural network (64,)",,available
+Controls + claims + examiner (MLP),MLP (64),Controls + claim statistics + examiner history,post,y103,0.7773,results_neural.csv,model,"neural network (64,)",,available

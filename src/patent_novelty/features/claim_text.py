@@ -9,6 +9,7 @@ from patent_novelty.features.embeddings import MODEL, REVISION
 
 DEPENDENCY = re.compile(r"\b(?:claims?|cl\.)\s+(?:nos?\.\s*)?\d|\b(?:preceding|previous|foregoing) claims?\b", re.I)
 
+
 def first_independent_claim(text):
     if not isinstance(text, str):
         return None
@@ -32,6 +33,7 @@ def first_independent_claim(text):
             return body
     return None
 
+
 def load_encoder(device):
     import torch
     from transformers import AutoModel, AutoTokenizer
@@ -43,10 +45,12 @@ def load_encoder(device):
     model = AutoModel.from_pretrained(source, dtype=dtype, **options).to(device).eval()
     return tokenizer, model
 
+
 def joint_text(sample, tokenizer):
     separator = f" {tokenizer.sep_token} "
     text = sample.title.fillna("").str.cat(sample.abstract.fillna(""), sep=separator)
     return text.str.cat(sample.claims, sep=separator)
+
 
 def encode(texts, device, batch_size, window, tokenizer, model):
     import torch

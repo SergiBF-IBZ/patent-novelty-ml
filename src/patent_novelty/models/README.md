@@ -53,3 +53,20 @@ CPU/GPU dependencies documented in the root README.
 
 For the course references, library responsibilities, AI assistance and numerical
 checks, see [implementation notes](../../../docs/model-code.md).
+
+## Literature-feature tree check
+
+`python -B run.py literature-trees --bootstrap 400` compares gradient-boosted
+trees on controls plus claim statistics against the same inputs plus familiarity,
+Foster and new-word features. It requires all four feature Parquets. Each arm
+selects 15 or 31 leaves using validation AUC, refits on training plus validation,
+and uses identical test applications. Results, validation scores, paired bootstrap
+intervals and input hashes are saved under `results/*literature_trees*`; per-row
+predictions stay in ignored `data/predictions/`. This is an exploratory comparison
+on previously used test periods, not a fresh confirmatory test.
+
+If the literature Parquets are missing, regenerate them first with
+`python -B run.py familiarity`, `python -B run.py foster`, and
+`python -B run.py new-words`. These need the raw PatentsView archives, HUPD
+metadata and extracted historical text. The new-word builder also needs
+NLTK English stopwords (`python -B -m nltk.downloader stopwords`).

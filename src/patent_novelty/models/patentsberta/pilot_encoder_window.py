@@ -10,12 +10,12 @@ import numpy as np
 import pandas as pd
 import torch
 from filelock import FileLock
-from sklearn.metrics import roc_auc_score
 
 from patent_novelty.features.claim_text import load_encoder, joint_text, encode
 from patent_novelty.evaluation.common import RESULTS, ROOT, SEED
 from patent_novelty.models.patentsberta.mlp_configs import CONFIGS
-from patent_novelty.models.patentsberta.evaluate_logistic import TARGETS, design_matrices, load_cohorts, logistic, measure, write_results
+from patent_novelty.models.patentsberta.evaluate_logistic import TARGETS, load_cohorts, logistic, measure, select_regularization, write_results
+from patent_novelty.models.patentsberta.train_claims_mlp import matrices
 from patent_novelty.models.patentsberta.train_mlp import choose_device, train_network
 from patent_novelty.models.patentsberta.tune_mlp import paired_deltas
 
@@ -46,12 +46,6 @@ def prepare(apps):
     return sample
 
 
-
-
-
-
-
-
 def evaluate(sample, embeddings, claim_cols, device, *, output=RESULTS, blocks=("pre", "post"),
              save_models=False, neural_only=False):
     rows, paired = [], []
@@ -65,28 +59,12 @@ def evaluate(sample, embeddings, claim_cols, device, *, output=RESULTS, blocks=(
         predictions = {}
         for feature, sources in embeddings.items():
             print(f"{block} {feature}: fitting {len(train):,} training filings", flush=True)
-            def matrices(fit, hold):
-                parts = [
-                    design_matrices(fit.assign(vector_row=fit[id_column]),
-                                    hold.assign(vector_row=hold[id_column]), vectors, claim_cols,
-                                    "controls_claims_embeddings" if i == 0 else "embeddings")
-                    for i, (vectors, id_column) in enumerate(sources)
-                ]
-                if len(parts) == 1:
-                    x, y, preprocess = parts[0]
-                    return x, y, [preprocess]
-                return (np.concatenate([part[0] for part in parts], axis=1),
-                        np.concatenate([part[1] for part in parts], axis=1),
-                        [part[2] for part in parts])
-
-            x_fit, x_val, _ = matrices(train, val)
-            x_full, x_test, preprocess = matrices(trainval, test)
+            x_fit, x_val, _ = matrices(train, val, sources, claim_cols)
+            x_full, x_test, preprocess = matrices(trainval, test, sources, claim_cols)
             for target in (() if neural_only else TARGETS):
-                scores_by_c = []
-                for C in (0.001, 0.01, 0.1):
-                    pred = logistic(C).fit(x_fit, train[target]).predict_proba(x_val)[:, 1]
-                    scores_by_c.append((roc_auc_score(val[target], pred), C, pred))
-                _, C, val_scores = max(scores_by_c, key=lambda item: item[0])
+                C, val_scores = select_regularization(
+                    x_fit, train[target], x_val, val[target], grid=(0.001, 0.01, 0.1)
+                )
                 model = logistic(C).fit(x_full, trainval[target])
                 scores = model.predict_proba(x_test)[:, 1]
                 predictions["logistic", feature, target] = scores

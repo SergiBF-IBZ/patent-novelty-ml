@@ -34,15 +34,16 @@ Usage (from the repository root):
 
 import argparse
 import math
+from itertools import combinations
 import zipfile
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
 import numpy as np
 import pandas as pd
 
 
 from patent_novelty.config import ROOT
+from patent_novelty.data.io import write_parquet
 RAW = ROOT / "data" / "raw"
 DECAY_YEARS = 5.0
 DAYS_PER_YEAR = 365.25
@@ -51,8 +52,6 @@ STARTING_DATE = np.datetime64("1976-01-01", "D")  # reference day; start of the 
 
 SUBCLASS_PATTERN = r"[A-H][0-9]{2}[A-Z]"
 
-
-# ── PatentsView helpers ───────────────────────────────────────────────────────
 
 def load_patentsview_pool(raw: Path) -> pd.DataFrame:
     """Return (patent_id, filing_date, subclass_code) for granted patents 1976-2016.
@@ -140,8 +139,6 @@ def build_pair_history(pool: pd.DataFrame) -> dict:
     return history
 
 
-# ── Application-level scoring ─────────────────────────────────────────────────
-
 def _subclasses_from_ipcr(raw_labels) -> list[str]:
     """Extract 4-character IPC subclass codes from an ipcr_labels value.
 
@@ -149,10 +146,10 @@ def _subclasses_from_ipcr(raw_labels) -> list[str]:
     Returns a deduplicated list of 4-character codes like ['G06F', 'H01L'].
     """
     if isinstance(raw_labels, (list, tuple, np.ndarray)):
-        tokens = list(raw_labels)
+        tokens = raw_labels
     elif isinstance(raw_labels, str):
         # HUPD ipcr_labels uses ", " as separator (e.g. "C07D21378, A61K314415")
-        tokens = [t.strip() for t in raw_labels.replace("|", ",").split(",")]
+        tokens = raw_labels.replace("|", ",").split(",")
     else:
         return []
     codes = []
@@ -174,17 +171,16 @@ def score_application(subclasses: list[str], filing_date, pair_history: dict) ->
     scale = math.exp(-d / TAU_DAYS)
 
     log_counts, log_decay = [], []
-    for i in range(n):
-        for j in range(i + 1, n):
-            entry = pair_history.get((subs[i], subs[j]))
-            count, decay = 0, 0.0
-            if entry is not None:
-                days, cum_weight = entry
-                count = int(np.searchsorted(days, d, side="left"))
-                if count > 0:
-                    decay = scale * float(cum_weight[count - 1])
-            log_counts.append(math.log(count + 1))
-            log_decay.append(math.log(decay + 1))
+    for pair in combinations(subs, 2):
+        entry = pair_history.get(pair)
+        count, decay = 0, 0.0
+        if entry is not None:
+            days, cum_weight = entry
+            count = int(np.searchsorted(days, d, side="left"))
+            if count > 0:
+                decay = scale * float(cum_weight[count - 1])
+        log_counts.append(math.log(count + 1))
+        log_decay.append(math.log(decay + 1))
 
     return (
         float(np.mean(log_counts)), float(min(log_counts)),
@@ -192,8 +188,6 @@ def score_application(subclasses: list[str], filing_date, pair_history: dict) ->
         n,
     )
 
-
-# ── Main pipeline ─────────────────────────────────────────────────────────────
 
 def load_applications(root: Path) -> pd.DataFrame:
     """Load application_number, filing_date, and subclasses.
@@ -203,7 +197,7 @@ def load_applications(root: Path) -> pd.DataFrame:
     """
     processed = root / "data" / "processed" / "applications.parquet"
     if processed.exists():
-        apps = pd.read_parquet(processed, columns=None)
+        apps = pd.read_parquet(processed)
         if "ipcr_labels" in apps.columns:
             apps["filing_date"] = pd.to_datetime(apps["filing_date"])
             apps["subclasses"] = apps["ipcr_labels"].apply(_subclasses_from_ipcr)
@@ -271,11 +265,7 @@ def build_familiarity(root: Path, raw: Path, output: Path, limit: int | None = N
         result[col] = pd.to_numeric(result[col], errors="coerce")
     result["n_subclasses"] = result["n_subclasses"].astype("Int64")
 
-    output.parent.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(dir=output.parent) as tmp:
-        staged = Path(tmp) / output.name
-        result.to_parquet(staged, index=False)
-        staged.replace(output)
+    write_parquet(result, output)
 
     n_scored = result["familiarity_mean_log"].notna().sum()
     print(

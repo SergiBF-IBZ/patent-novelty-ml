@@ -1,7 +1,6 @@
 """Compare title/abstract and first-independent-claim embeddings on a matched pilot."""
 
 import argparse
-import re
 
 import numpy as np
 import pandas as pd
@@ -11,15 +10,12 @@ from sklearn.metrics import roc_auc_score
 from patent_novelty.features.claim_text import first_independent_claim
 from patent_novelty.features.embeddings import build_patentsberta
 from patent_novelty.evaluation.common import RESULTS, ROOT, SEED
-from patent_novelty.models.patentsberta.evaluate_logistic import TARGETS, design_matrices, load_cohorts, logistic, measure, write_results
+from patent_novelty.models.patentsberta.evaluate_logistic import TARGETS, design_matrices, load_cohorts, logistic, measure, select_regularization, write_results
 from patent_novelty.models.patentsberta.train_mlp import choose_device, train_network
 from patent_novelty.models.patentsberta.tune_mlp import paired_deltas
 
-DEPENDENCY = re.compile(r"\b(?:claims?|cl\.)\s+(?:nos?\.\s*)?\d|\b(?:preceding|previous|foregoing) claims?\b", re.I)
 FEATURES = ("title_abstract", "first_independent_claim", "both")
 SAMPLE_SIZE = {"train": 8000, "val": 3000, "test": 4000}
-
-
 
 
 def prepare_corpus(apps):
@@ -66,12 +62,10 @@ def evaluate(corpus, base_vectors, claim_vectors, claim_cols, device):
             x_fit, x_test = matrices(trainval, test, base_vectors, claim_vectors, claim_cols, feature)
             aucs = []
             for target in TARGETS:
-                settings = []
-                for C in (0.001, 0.01, 0.1):
-                    scores = logistic(C).fit(x_train, train[target]).predict_proba(x_val)[:, 1]
-                    settings.append((roc_auc_score(val[target], scores), C, scores))
-                auc, C, val_scores = max(settings, key=lambda row: row[0])
-                aucs.append(auc)
+                C, val_scores = select_regularization(
+                    x_train, train[target], x_val, val[target], grid=(0.001, 0.01, 0.1)
+                )
+                aucs.append(roc_auc_score(val[target], val_scores))
                 scores = logistic(C).fit(x_fit, trainval[target]).predict_proba(x_test)[:, 1]
                 test_predictions[feature, target] = scores
                 rows.append(measure(block, target, feature, train, val, test, val_scores, scores,

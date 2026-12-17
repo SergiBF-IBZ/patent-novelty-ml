@@ -65,7 +65,7 @@ def main():
         train, val, test = (data[data["split"] == s].copy() for s in ["train", "val", "test"])
         trainval = pd.concat([train, val])
         for target in ["y102", "y103"]:
-            # 1. choose m on the validation year (controls + examiner)
+            # choose m on the validation year (controls + examiner)
             val_auc_by_m = {}
             for m in M_GRID:
                 train["examiner"], _ = strictness(train, train, target, m, leave_one_out=True)
@@ -73,7 +73,7 @@ def main():
                 val_auc_by_m[m] = roc_auc_score(val[target], fit_score(train, val, ["examiner"], target))
             m = max(val_auc_by_m, key=val_auc_by_m.get)
 
-            # 2. final features: train + val (leave-one-out) and test (from train + val)
+            # final features: train + val (leave-one-out) and test (from train + val)
             trainval["examiner"], trainval["art_unit_rate"] = strictness(trainval, trainval, target, m, leave_one_out=True)
             test["examiner"], test["art_unit_rate"] = strictness(trainval, test, target, m, leave_one_out=False)
 

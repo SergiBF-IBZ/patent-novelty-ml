@@ -1,0 +1,21 @@
+\begin{table*}[t]
+\centering\small
+\caption{Supplementary experiments. AUC ranges span both targets and periods, not uncertainty intervals. These rows summarise different protocols and should not be ranked as a single benchmark. Complete results are indexed in the repository results guide.}
+\label{tab:experiments}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{8.0cm}}
+\toprule
+Experiment & Inputs / comparison & Finding and interpretation \\
+\midrule
+TF-IDF + logistic regression & Title/abstract word-frequency vectors & Test AUC 0.588--0.628. A conventional text baseline; fixed regularisation differs from the embedding runs. \\
+Embedding-only logistic regression & Frozen title/abstract PatentSBERTa vectors & AUC 0.598--0.628. Gains over TF-IDF are small or inconsistent before adding tabular features. \\
+TF-IDF + SVD + logistic regression & Dimension-reduced TF-IDF vectors & AUC 0.586--0.627; below direct TF-IDF in all four test comparisons. \\
+Neural architecture sweep & Compact/wide, residual, gated, separate-head and interaction branches & Selected challengers remain close to the reference. The retained residual model adds about 0.002 AUC pre-AIA; stronger dropout gives mixed changes post-AIA. \\
+Joint-outcome classifier & Four-way softmax: neither, only \S102, only \S103, both & No clear predictive improvement over separate binary outputs; test AUC differences are within 0.003. \\
+Retrieval variants & Similarity features; one centroid or attention over several; expanded corpus & Small context gains. Expanding the corpus changes ensemble AUC by less than 0.0002; attention also adds features, so its effect is not isolated. \\
+Qwen3 zero-shot & Filing text, optionally retrieved passages & AUC 0.485--0.525 across the two prompt settings. Adding passages also changes the filing-token budget, so this is not a clean context ablation. \\
+Qwen3 LoRA pilot & Small supervised sample, with/without passages & Filing-only AUC 0.551--0.600 versus 0.678--0.693 for matched PatentSBERTa. Smaller cohorts and different training protocols limit interpretation. \\
+\bottomrule
+\end{tabular}
+\end{table*}

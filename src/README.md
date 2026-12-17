@@ -3,6 +3,8 @@
 All implementation lives in `patent_novelty/`. From the repository root use
 `python run.py --help`; after an editable installation, `patent-novelty` and
 `python -m patent_novelty` expose the same commands.
+Use `python run.py COMMAND --help` for a workflow's options. Arguments after
+the command are passed directly to that workflow.
 
 | Package | Responsibility |
 |---|---|

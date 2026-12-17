@@ -206,6 +206,86 @@ def cooccurrence_figure():
     save(fig, "cooccurrence.pdf")
 
 
+
+def model_overview_figure():
+    """Descriptive comparison of representative models from the main report table."""
+    frame = read('results_report_table.csv')
+    if frame is None:
+        return
+    choices = [
+        ('Controls + claim statistics', 'Basic inputs (LR)'),
+        ('All measures + claim statistics', '+ literature measures (LR)'),
+        ('Claims-text ensemble', 'Claim text (MLP ensemble)'),
+        ('Controls + claims + examiner (MLP)', 'Examiner history (MLP 64)'),
+    ]
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.6), sharex=True, sharey=True)
+    for ax, (target, title) in zip(axes, [('y102', 'Novelty (§102)'), ('y103', 'Obviousness (§103)')]):
+        ax.axhspan(-0.4, 0.4, color='#f2f2f2', zorder=0)
+        ax.axhline(0.5, color=COLORS['muted'], linewidth=0.6, linestyle=':')
+        for block, period, color, marker, offset in [
+            ('pre', 'Pre-AIA', COLORS['first'], 'o', 0.09),
+            ('post', 'Post-AIA', COLORS['second'], 's', -0.09),
+        ]:
+            values = []
+            for label, _ in choices:
+                selected = frame[(frame.label == label) & (frame.block == block) & (frame.target == target)]
+                if len(selected) != 1 or selected.iloc[0]['status'] != 'available':
+                    raise ValueError(f'Missing or ambiguous overview score: {label}/{block}/{target}')
+                values.append(float(selected.iloc[0].test_auc))
+            ax.scatter(values, [3-i+offset for i in range(4)], color=color,
+                       marker=marker, s=28, label=period, zorder=3)
+        ax.set_title(title)
+        ax.set_yticks([3, 2, 1, 0], [label for _, label in choices])
+        ax.set_xlim(0.50, 0.80)
+        ax.set_ylim(-0.5, 3.5)
+        ax.set_xticks([0.50, 0.60, 0.70, 0.80])
+        ax.set_xlabel('Test ROC-AUC')
+        ax.grid(axis='x', color='#e5e5e5', linewidth=0.6)
+        ax.set_axisbelow(True)
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc='lower center', ncol=2, frameon=False)
+    fig.tight_layout(rect=(0, 0.12, 1, 1))
+    FIGURES.mkdir(parents=True, exist_ok=True)
+    fig.savefig(FIGURES / 'model_overview.pdf', bbox_inches='tight')
+    fig.savefig(FIGURES / 'model_overview.png', dpi=200, bbox_inches='tight')
+    plt.close(fig)
+
+
+def field_performance_figure():
+    """Within-field AUC for pooled tree models; intervals condition on fitted models."""
+    frame = read('results_literature_trees_by_field.csv')
+    if frame is None:
+        return
+    fields = ['G06F', 'H01L', 'A61K']
+    fig, axes = plt.subplots(2, 2, figsize=(6.8, 3.6), sharex=True, sharey=True)
+    for row, (block, period) in enumerate([('pre', 'Pre-AIA'), ('post', 'Post-AIA')]):
+        for col, (target, ground) in enumerate([('y102', 'Novelty (§102)'), ('y103', 'Obviousness (§103)')]):
+            ax = axes[row, col]
+            part = frame[(frame.block == block) & (frame.target == target)].set_index('field').loc[fields]
+            for name, label, color, offset, marker in [
+                ('basic', 'Controls + claim statistics', COLORS['first'], -0.07, 'o'),
+                ('literature', '+ literature measures', COLORS['second'], 0.07, 's'),
+            ]:
+                values = part[f'{name}_auc'].to_numpy()
+                ax.errorbar([i + offset for i in range(3)], values,
+                    yerr=[values-part[f'{name}_ci_low'].to_numpy(),
+                          part[f'{name}_ci_high'].to_numpy()-values],
+                    fmt=marker, color=color, capsize=3, markersize=4,
+                    label=label if row == 0 and col == 0 else None)
+            ax.set_title(f'{period}: {ground}')
+            ax.set_xticks(range(3), ['Computing', 'Semiconductors', 'Pharma'])
+            ax.set_xlim(-0.4, 2.4)
+            ax.set_ylim(0.49, 0.75)
+            ax.grid(axis='y', color='#e5e5e5', linewidth=0.6)
+            ax.set_axisbelow(True)
+            if col == 0:
+                ax.set_ylabel('Test ROC-AUC')
+    handles, labels = axes[0,0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc='lower center', ncol=2, frameon=False)
+    fig.tight_layout(rect=(0,0.07,1,1))
+    save(fig, 'field_performance.pdf')
+
+
 def save(fig, name):
     fig.savefig(FIGURES / name, bbox_inches="tight")
     fig.savefig((FIGURES / name).with_suffix(".png"), dpi=200, bbox_inches="tight")
@@ -220,3 +300,5 @@ if __name__ == "__main__":
     data_table()
     walk_forward_figure()
     cooccurrence_figure()
+    field_performance_figure()
+    model_overview_figure()

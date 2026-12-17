@@ -6,6 +6,7 @@ import pandas as pd
 from sklearn.metrics import roc_auc_score
 from patent_novelty.evaluation.common import BINARY, CATEGORICAL, RESULTS, SEED, bootstrap_auc, load_table, macro_f1, make_model, tune_C, tune_macro_f1_threshold
 
+
 def evaluate(apps, groups, *, claims_only=False, ablate=None):
     ladder = [("majority", None, False), ("controls", [], True)]
     for name, cols in groups.items():
@@ -63,6 +64,7 @@ def evaluate(apps, groups, *, claims_only=False, ablate=None):
                       f"test macro F1 {row['test_macro_f1']:.3f}")
     return pd.DataFrame(rows)
 
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--features", nargs="*", default=[], help="feature file names in data/features/")
@@ -90,6 +92,7 @@ def main():
     results.round(4).to_csv(out, index=False)
     print(f"\nSaved {out}")
     print(results.pivot_table(index="model", columns=["block", "target"], values="test_auc", sort=False).round(3))
+
 
 if __name__ == "__main__":
     main()

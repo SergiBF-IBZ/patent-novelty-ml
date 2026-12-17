@@ -1,0 +1,20 @@
+{
+  "verification_scope": "Reported metrics cross-checked against local full-precision exports; raw predictions unavailable, so AUC was not independently recomputed.",
+  "zero_shot": {
+    "source_path": "/tmp/patent-best-qwen.json",
+    "source_sha256": "7237f687c191bd69ed0dd607499baeb8f77dd3a3f08aca614f6028388a945d08",
+    "fetched_at": "2026-12-14T20:25:59.939893+00:00",
+    "selection": "query_only and filing_context; all eight rows marked complete",
+    "retained_file": "qwen_zero_shot_metrics.csv",
+    "retained_sha256": "fa70625d48bbcfc9ed644f7b79db0af415e2d0bb0fb9fb0162b3c6ba6a277778"
+  },
+  "lora": {
+    "source_path": "/tmp/patent-recap-sources/qwen-patent-lora-v1/metrics.csv",
+    "source_sha256": "75d7cc492d1d823272c97bc0eb1c5d947c97e1ee535b5e4e088bc97440cb09fb",
+    "retained_file": "qwen_lora_metrics.csv",
+    "retained_sha256": "75d7cc492d1d823272c97bc0eb1c5d947c97e1ee535b5e4e088bc97440cb09fb"
+  },
+  "cluster_access": "Unavailable during verification: maintenance; local exports used.",
+  "compact_comparisons_verified": 8,
+  "tolerance_against_four_decimal_notebook_values": 5.1e-05
+}

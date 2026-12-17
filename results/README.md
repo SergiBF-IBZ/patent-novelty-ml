@@ -7,7 +7,7 @@ For Jules's additional experiments, start with the
 |---|---|
 | `results_additional_summary.csv` | Two report rows: claims-text ensemble and validation-selected context, four cohort/target pairs each |
 | `results_additional_paired.csv` | All twelve saved ensemble paired comparisons; retain reference/model columns when filtering |
-| `results_qwen_snapshot.csv` | Eight Qwen comparisons transcribed from rounded notebook tables; not a raw cluster export |
+| `results_qwen_snapshot.csv` | Eight Qwen comparisons checked against full-precision local metrics exports; historical filename retained |
 | `results_prior_art_sweep_{test,validation,paired,retrieval}.csv` | Full experiment archive; filter by `source_file`, cohort, model and target before comparing |
 | `results_scitas_sweep_*.csv` | Claims architecture selection and paired comparisons |
 | `results_expanded_prior_art_*.csv` | Corpus-expansion logistic comparison, citation audit and abstract pilot |
@@ -21,9 +21,11 @@ headline models by sorting the combined test AUC column.
 
 Regenerate only the compact exports with
 `python -m patent_novelty.reporting.summary`. Input precision is preserved;
-blank Qwen metrics mean unavailable in the selected snapshot, not zero. LoRA
+blank Qwen metrics mean not included in the compact export, not zero. LoRA
 `delta_auc` and its interval compare references minus filing-only. Original
-source CSVs and notebook snapshots remain the audit trail.
+source CSVs and notebook snapshots remain the audit trail. The checked Qwen
+metrics are in `provenance/qwen_zero_shot_metrics.csv` and
+`provenance/qwen_lora_metrics.csv`; see [verification scope](../docs/qwen-evidence.md).
 
 ## Deciles and year comparability
 

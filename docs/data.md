@@ -4,18 +4,38 @@ For the frozen text vectors and their training commands, see the [PatentSBERTa g
 
 Use the **2017 USPTO Office Action Research Dataset** for §102 and §103 labels and the **Harvard USPTO Patent Dataset (HUPD)** for application metadata and text as filed. These sources support the project's pre-AIA baseline. The USPTO release covers office actions *mailed* from 2008 to mid-2017, while HUPD's annual archives are organized by application *filing* year. [USPTO release](https://www.uspto.gov/ip-policy/economic-research/research-datasets/office-action-research-dataset-patents) · [HUPD dataset card](https://huggingface.co/datasets/HUPD/hupd)
 
-## Start with the team drive
+## Primary route: the team OneDrive/SharePoint folder
 
-Download these files from the team's `patent-novelty-data` SharePoint folder into the same paths in your checkout. Keep dataset files under the Git-ignored `data/` directory. Keep the original archives intact and regenerate cleaned tables with the scripts below. [Team data handoff](https://github.com/SergiBF-IBZ/patent-novelty-ml/issues/3)
+Download the inputs from the team's [patent-novelty-data folder](https://epflch-my.sharepoint.com/:f:/g/personal/sergi_bonedferrer_epfl_ch/IgBDHEBScrPQT7NonhVsXIcRAWxsVUaQHu_CPfBDpm-9zjc?e=MhUT3h).
+If access is denied, request access from the authors. Grader permissions and
+the folder's complete contents have not yet been independently verified.
+
+OneDrive can host the training inputs; they do not need to be committed to GitHub
+or uploaded to a second service. Download the required files into the paths below,
+under the Git-ignored `data/` directory. Preserve the folder version used for the
+report during grading. Checksums are useful for verifying exact copies, but are
+not a prerequisite for using OneDrive as the handoff.
+
+The table describes required local inputs, not a verified inventory of the shared
+folder. Saved CSVs in `results/` suffice to rebuild the report; retraining requires
+the data for the selected workflow. Public-source download and preprocessing
+instructions below are a fallback and document where the data came from.
 
 | Local path | Used for |
 |---|---|
 | `data/raw/office_actions.csv.zip` | Pre-AIA labels and the source audit. Keep it zipped. |
 | `data/raw/hupd_metadata_2022-02-22.feather` | Filing dates, technology fields, controls, and the denominator for label coverage. |
 | `data/text/text_2006.parquet` through `text_2016.parquet` | Prepared HUPD text for the three project fields. For pre-AIA claim features alone, the 2008–2013 files are enough. |
-| `data/processed/labels_post_aia.parquet` | Official post-AIA labels, once shared. Required to build and audit the official combined table. |
+| `data/processed/labels_post_aia.parquet` | Official post-AIA labels. Required to build and audit the combined table. |
 
-If the cleaned applications table and `claims_basic.parquet` are already shared, copy them into `data/processed/` and `data/features/` respectively and go straight to the join example below.
+For a prepared-data handoff, include `data/processed/applications.parquet` and
+`data/features/claims_basic.parquet`. Literature models additionally need
+`data/features/familiarity.parquet`, `foster.parquet` and `new_words.parquet`, or
+the raw inputs needed to regenerate them. See [the literature-tree guide](literature-trees.md).
+Text, retrieval and Qwen workflows have further inputs listed in the
+[model index](../src/patent_novelty/models/README.md) and linked guides; the basic
+files above do not cover every model. With the prepared applications and claim
+features in place, go straight to the join example below.
 
 ### Build the cleaned tables
 
@@ -97,21 +117,24 @@ for year in 2006 2007 2008 2009 2010 2011 2012 2013; do
 done
 ```
 
-For a pre-AIA training rebuild without the team's text Parquets, generate `data/target_apps.csv` from HUPD metadata, then extract 2008–2013. Use `include_post=True` and add the 2014–2016 archives to rebuild text for the combined training table. The shared 2006–2007 files are useful for earlier-document comparisons. [Text extractor](../src/patent_novelty/data/text.py)
+Generate the target list with the current data command, then extract each required
+archive. `targets` selects the three fields for 2004–2016 and writes
+`data/target_apps.csv` plus `data/api_targets.csv`; it does not require labels.
+The extractor keeps only applications on that list.
 
 ```sh
-python - <<'PY'
-from pathlib import Path
-from src.build_pre_aia_applications import load_metadata
-
-load_metadata(Path("data/raw"))[["application_number"]].to_csv(
-    "data/target_apps.csv", index=False
-)
-PY
+python run.py targets
 for year in 2008 2009 2010 2011 2012 2013; do
-  python -m patent_novelty.data.text "$year" || break
+  python run.py extract-text "$year" || break
 done
 ```
+
+These years cover pre-AIA claim features. Add 2014–2016 for the combined modelling
+cohort. Historical new-word and same-field text comparisons also require
+2004–2007: download and extract those archives with the same commands. The full
+project text pool is therefore 2004–2016; the 2006–2013 download example above
+is only a subset. See the [target selector](../src/patent_novelty/data/targets.py)
+and [text extractor](../src/patent_novelty/data/text.py).
 
 ## Download the raw files for classic measures
 

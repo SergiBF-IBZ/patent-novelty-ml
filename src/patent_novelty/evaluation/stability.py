@@ -37,7 +37,7 @@ def main():
     models = {"controls + claims": claims, "controls + claims + examiner": claims + ["examiner"]}
     rng = np.random.default_rng(SEED)
 
-    # 1. Cross-regime test on the post-AIA test year
+    # Cross-regime test on the post-AIA test year
     pre_fit = apps[(apps["block"] == "pre") & apps["split"].isin(["train", "val"])]
     post_fit = apps[(apps["block"] == "post") & apps["split"].isin(["train", "val"])]
     test = apps[(apps["block"] == "post") & (apps["split"] == "test")]
@@ -57,7 +57,7 @@ def main():
     print(cross.round(3).to_string(index=False))
     print()
 
-    # 2. Walk-forward test inside each block
+    # Walk-forward test inside each block
     rows = []
     for block in ["pre", "post"]:
         data = apps[apps["block"] == block]

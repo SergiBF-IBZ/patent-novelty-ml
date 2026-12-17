@@ -1,7 +1,8 @@
 """Export report-sized tables from saved results; no training or data access.
 
 Run from any directory with Python's standard library. Qwen exports transcribe
-rounded notebook snapshots, not raw prediction files; provenance stays in CSV.
+notebook snapshots, then checks them against full-precision local metrics exports.
+Raw predictions are not bundled; provenance stays in CSV.
 """
 
 import csv
@@ -39,6 +40,48 @@ def markdown_tables(text):
             tables.append([dict(zip(lines[0], row)) for row in lines[2:]])
             lines = []
     return tables
+
+
+
+def verify_qwen_metrics(rows):
+    """Check historical rounded values against retained exports, then use full precision."""
+    zero = read_csv('provenance/qwen_zero_shot_metrics.csv')
+    lora = read_csv('provenance/qwen_lora_metrics.csv')
+    for row in rows:
+        block, target = row['block'], row['target'][1:]
+        if row['experiment'] == 'zero_shot':
+            sources = []
+            for mode in ('query_only', 'filing_context'):
+                matches = [r for r in zero if (r['mode'], r['block'], r['target']) == (mode, block, target)]
+                if len(matches) != 1 or matches[0]['complete'].lower() != 'true':
+                    raise ValueError(f'Missing or incomplete zero-shot export: {mode}/{block}/{target}')
+                sources.append(matches[0])
+            filing, references = sources
+            if any(int(r['n']) != int(row['n_test']) for r in sources):
+                raise ValueError('Qwen zero-shot test cohort changed')
+            values = dict(filing_auc=filing['auc'], references_auc=references['auc'],
+                          matched_patentsberta_auc=filing['baseline_auc'])
+            if abs(float(filing['baseline_auc']) - float(references['baseline_auc'])) > 1e-12:
+                raise ValueError('Qwen zero-shot benchmark cohorts differ')
+            source = 'results/provenance/qwen_zero_shot_metrics.csv'
+        else:
+            matches = [r for r in lora if (r['block'], r['target']) == (block, target)]
+            if len(matches) != 1 or int(matches[0]['n']) != int(row['n_test']):
+                raise ValueError('Missing LoRA export or changed test cohort')
+            r = matches[0]
+            mapping = dict(filing_auc='auc_claims', references_auc='auc_passages',
+                matched_patentsberta_auc='auc_baseline', filing_macro_f1='macro_f1_claims',
+                references_macro_f1='macro_f1_passages', matched_patentsberta_macro_f1='macro_f1_baseline',
+                delta_auc='delta_auc_passages', delta_ci_low='delta_auc_ci_low', delta_ci_high='delta_auc_ci_high')
+            values = {name: r[column] for name, column in mapping.items()}
+            source = 'results/provenance/qwen_lora_metrics.csv'
+        for key, value in values.items():
+            if abs(float(row[key]) - float(value)) > 0.000051:
+                raise ValueError(f'Qwen export disagrees with notebook: {block}/{target}/{key}')
+        row.update(values)
+        row['source_metrics'] = source
+        row['provenance'] = 'checked_against_local_metrics_export_not_recomputed_from_predictions'
+    return rows
 
 
 def main():
@@ -94,7 +137,7 @@ def main():
 
     write_csv('results_additional_summary.csv', summary)
     write_csv('results_additional_paired.csv', paired)
-    write_csv('results_qwen_snapshot.csv', qwen)
+    write_csv('results_qwen_snapshot.csv', verify_qwen_metrics(qwen))
     table = [r'\begin{table}[t]', r'\centering\small',
              r'\caption{Additional filing-input experiments: test ROC-AUC. Three-seed frozen PatentSBERTa ensembles on matched filings (66,720 pre-AIA; 58,382 post-AIA). Context is selected by validation AUC separately per target; the four-centroid option also adds retrieval features. These cohorts differ slightly from the main baseline table.}',
              r'\label{tab:additional-text}', r'\begin{tabular}{lcccc}', r'\toprule',

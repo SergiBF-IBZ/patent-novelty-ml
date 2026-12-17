@@ -20,6 +20,8 @@ COMMANDS = {
     'new-words': ('features.new_words', 'Build historical new-word counts'),
     'embeddings': ('features.embeddings', 'Build TF-IDF or PatentSBERTa vectors'),
     'similarity': ('features.similarity', 'Build earlier-document similarity features'),
+    'field-results': ('evaluation.field_results', 'Score saved literature-tree predictions by technological field'),
+    'literature-trees': ('models.tabular.literature_trees', 'Compare boosted trees with and without literature measures'),
     'baseline': ('models.tabular.literature_logistic', 'Evaluate majority/logistic baselines on controls and literature features'),
     'replication': ('evaluation.replication', 'Evaluate training-only literature associations'),
     'text-tfidf': ('models.tfidf_logistic', 'Evaluate logistic regression on TF-IDF and SVD text'),
@@ -53,15 +55,16 @@ COMMANDS = {
 
 
 def main(argv=None):
-    args = list(sys.argv[1:] if argv is None else argv)
-    description = '\n'.join(f'  {name:22} {details[1]}' for name, details in COMMANDS.items())
+    args = sys.argv[1:] if argv is None else list(argv)
+    commands = '\n'.join(f'  {name:22} {help_text}' for name, (_, help_text) in COMMANDS.items())
     parser = argparse.ArgumentParser(description='Patent novelty research commands',
-                                     epilog=description, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('command', choices=COMMANDS, nargs='?', help='workflow to run')
-    if not args or args[0] in ('-h', '--help'):
+                                     epilog=f'Commands:\n{commands}\n\nUse COMMAND --help for workflow options.',
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('command', choices=COMMANDS, nargs='?', metavar='COMMAND', help='workflow to run')
+    command = parser.parse_args(args[:1]).command
+    if command is None:
         parser.print_help()
         return
-    command = parser.parse_args(args[:1]).command
     module = 'patent_novelty.' + COMMANDS[command][0]
     sys.argv = [module, *args[1:]]
     runpy.run_module(module, run_name='__main__')

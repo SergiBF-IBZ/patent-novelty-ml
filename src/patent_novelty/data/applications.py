@@ -28,9 +28,9 @@ FIELDS = ["G06F", "H01L", "A61K"]
 AIA_DATE = pd.Timestamp("2013-03-16")
 RD_FLAGS = ["header_missing", "fp_missing", "rejection_fp_mismatch", "closing_missing"]
 
-# 1. Facts about each application (HUPD metadata), only our fields and years
 cols = ["application_number", "filing_date", "main_ipcr_label", "examiner_full_name",
         "examiner_art_unit", "small_entity_indicator", "continuation", "foreign"]
+
 
 def main():
     import argparse
@@ -44,7 +44,7 @@ def main():
     meta["block"] = np.where(meta["filing_date"] < AIA_DATE, "pre", "post")
     print(f"Applications in our fields, filed 2008-2016: {len(meta):,}")
 
-    # 2. Pre-AIA labels: first non-final letter in the Research Dataset
+    # Pre-AIA labels: first non-final letter in the Research Dataset
     oa = pd.read_csv(RAW / "office_actions.csv.zip",
                      usecols=["app_id", "ifw_number", "document_cd", "mail_dt",
                               "rejection_102", "rejection_103"] + RD_FLAGS,
@@ -64,7 +64,7 @@ def main():
         "label_source": "research_dataset",
     })
 
-    # 3. Post-AIA labels from issue #1 (only applications filed on or after 16 March 2013)
+    # Post-AIA labels from issue #1 (only applications filed on or after 16 March 2013)
     post_labels = pd.read_parquet(PROCESSED / "labels_post_aia.parquet")
     post_apps = set(meta.loc[meta["block"] == "post", "application_number"])
     post_labels = post_labels[post_labels["application_number"].isin(post_apps)]
@@ -72,7 +72,6 @@ def main():
     labels = pd.concat([pre_labels, post_labels], ignore_index=True)
     apps = meta.merge(labels, on="application_number", how="inner", validate="one_to_one")
 
-    # 4. Splits by filing date
     d = apps["filing_date"]
     apps["split"] = np.select(
         [
@@ -88,7 +87,6 @@ def main():
     )
     apps["filing_year"] = d.dt.year
 
-    # 5. Controls, with examiner names replaced by anonymous IDs
     apps["examiner_id"] = pd.factorize(apps["examiner_full_name"])[0]   # -1 = examiner unknown
     apps = apps.rename(columns={"examiner_art_unit": "art_unit", "small_entity_indicator": "small_entity"})
 
@@ -99,7 +97,6 @@ def main():
     apps.to_parquet(PROCESSED / "applications.parquet", index=False)
     print(f"Saved {len(apps):,} labelled applications to {PROCESSED / 'applications.parquet'}")
 
-    # 6. Checks for issue #2
     print("\nLabelled share by block (labelled / in scope):")
     print((apps.groupby("block").size() / meta.groupby("block").size()).round(3))
     print("\nApplications by block, split and field:")

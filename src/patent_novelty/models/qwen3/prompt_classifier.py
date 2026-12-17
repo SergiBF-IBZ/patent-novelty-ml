@@ -113,10 +113,8 @@ def input_for(tokenizer, query, refs, mode, batch_limit=CONTEXT):
     case = ("AIA period " + ("pre-AIA" if query.block == "pre" else "post-AIA")
             + f"\nFiling year {query.filing_year}\nTitle: {query.title}\nAbstract: " + decode(tokenize(query.abstract, 220))
             + "\nFirst independent claim: " + decode(tokenize(query.first_claim, 425)))
-    if mode == "query_only":
-        case += "\nAdditional claim text: " + decode(tokenize(query.claim_excerpt, 515))
-    else:
-        case += "\nAdditional claim text: " + decode(tokenize(query.claim_excerpt, 185))
+    claim_limit = 515 if mode == "query_only" else 185
+    case += "\nAdditional claim text: " + decode(tokenize(query.claim_excerpt, claim_limit))
     case += "\nPredict the first non-final office action. Answer with one letter."
     initial = tokenize(case)
     allowance = max(0, batch_limit - 190 - len(initial))
