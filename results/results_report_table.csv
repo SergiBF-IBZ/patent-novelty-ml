@@ -11,22 +11,22 @@ Controls + claim statistics,pre,y102,0.6145,results_controls_claims_basic.csv,mo
 Controls + claim statistics,pre,y103,0.6154,results_controls_claims_basic.csv,model,controls + claims_basic,66803,available
 Controls + claim statistics,post,y102,0.637,results_controls_claims_basic.csv,model,controls + claims_basic,58522,available
 Controls + claim statistics,post,y103,0.6161,results_controls_claims_basic.csv,model,controls + claims_basic,58522,available
-Familiarity,pre,y102,,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + familiarity,,pending
-Familiarity,pre,y103,,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + familiarity,,pending
-Familiarity,post,y102,,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + familiarity,,pending
-Familiarity,post,y103,,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + familiarity,,pending
-Foster measures,pre,y102,,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + foster,,pending
-Foster measures,pre,y103,,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + foster,,pending
-Foster measures,post,y102,,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + foster,,pending
-Foster measures,post,y103,,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + foster,,pending
-New-word counts,pre,y102,,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + new_words,,pending
-New-word counts,pre,y103,,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + new_words,,pending
-New-word counts,post,y102,,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + new_words,,pending
-New-word counts,post,y103,,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + new_words,,pending
-All measures + claim statistics,pre,y102,,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + all features,,pending
-All measures + claim statistics,pre,y103,,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + all features,,pending
-All measures + claim statistics,post,y102,,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + all features,,pending
-All measures + claim statistics,post,y103,,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + all features,,pending
+Familiarity,pre,y102,0.5689,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + familiarity,66803,available
+Familiarity,pre,y103,0.6173,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + familiarity,66803,available
+Familiarity,post,y102,0.5922,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + familiarity,58522,available
+Familiarity,post,y103,0.6054,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + familiarity,58522,available
+Foster measures,pre,y102,0.569,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + foster,66803,available
+Foster measures,pre,y103,0.6143,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + foster,66803,available
+Foster measures,post,y102,0.5921,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + foster,58522,available
+Foster measures,post,y103,0.5981,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + foster,58522,available
+New-word counts,pre,y102,0.5749,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + new_words,66803,available
+New-word counts,pre,y103,0.6028,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + new_words,66803,available
+New-word counts,post,y102,0.6044,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + new_words,58522,available
+New-word counts,post,y103,0.5999,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + new_words,58522,available
+All measures + claim statistics,pre,y102,0.6158,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + all features,66803,available
+All measures + claim statistics,pre,y103,0.6305,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + all features,66803,available
+All measures + claim statistics,post,y102,0.6382,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + all features,58522,available
+All measures + claim statistics,post,y103,0.6225,results_controls_claims_basic_familiarity_foster_new_words.csv,model,controls + all features,58522,available
 Title/abstract embedding MLP,pre,y102,0.6449,results_patentsberta_tuned.csv,features,controls_claims_embeddings,66803,available
 Title/abstract embedding MLP,pre,y103,0.6604,results_patentsberta_tuned.csv,features,controls_claims_embeddings,66803,available
 Title/abstract embedding MLP,post,y102,0.6632,results_patentsberta_tuned.csv,features,controls_claims_embeddings,58522,available

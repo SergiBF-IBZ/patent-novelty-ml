@@ -4,309 +4,300 @@
 \usepackage[hidelinks]{hyperref}
 \newcommand{\snov}{\S102}
 \newcommand{\sobs}{\S103}
-\newcommand{\pending}{\phantom{0.000}}
 \begin{document}
 \pagestyle{plain}
-\title{Predicting Patent Rejections from Novelty Measures, Claim Text and Examiner History}
+\title{Who Decides Novelty? Predicting Patent Rejections from\\Novelty Measures, Claim Text and Examiner History}
 \author{Daniela Hu \qquad Sergi Boned Ferrer \qquad Jules Silvestre\\
 EPFL \quad CS-433 Machine Learning for Science\\
 Supervised by Davide Bavato, ENTC}
 \maketitle
 \thispagestyle{plain}
 \begin{abstract}
-Can computational measures of novelty predict how patent examiners assess an
-application? We study novelty and obviousness rejections in the first non-final
-US office action, separating prediction of an observed decision from measurement
-of an invention's intrinsic novelty. Our study begins with adaptations of
-established classification-based and lexical novelty measures, then examines
-claim wording, similarity to earlier documents and examiner history. On
-chronological test cohorts, controls and claim statistics yield ROC-AUCs of
-0.615--0.637; frozen PatentSBERTa claims-text ensembles reach 0.668--0.686.
-Retrieval-augmented variants selected on validation reach 0.669--0.688, while
-expanding the document pool alone has little effect. Examiner-conditioned
-models reach 0.770--0.777 for obviousness under a different information setting.
-These results suggest that claim content and the examination context both
-predict recorded judgments. They do not establish a causal examiner effect or
-validate the models as measures of objective novelty.
+Can computational measures of novelty predict how patent examiners judge an
+application? We predict novelty (\snov) and obviousness (\sobs) rejections in
+the first office action of 510,413 US applications from three fields, with
+chronological test periods on both sides of the 2013 change in US patent law.
+Three findings emerge. First, established novelty measures from the literature
+barely predict examiners' decisions: on top of controls and claim statistics
+they add at most 0.015 ROC-AUC. Second, the application text has more signal but
+reaches a ceiling: claims-text PatentSBERTa ensembles reach 0.668--0.688, more
+flexible models and a larger prior-art pool add little, and a general-purpose
+LLM is near chance. Third, the examiner's past strictness adds more than all
+text features, reaching 0.770--0.777 for obviousness. Novelty as judged in
+practice therefore depends not only on the application but also on who examines
+it, especially for obviousness. These are predictive, not causal, findings.
 \end{abstract}
 
-\section{Novelty measures and the research question}
-A patent may introduce unfamiliar terminology or combine technologies in an
-unusual way without meeting the legal requirements for patentability.
-Conversely, a narrowly specified claim can differ from previous inventions
-without using unusual language. We therefore ask two questions: how well can
-application information predict an examiner's first decision, and what does the
-remaining predictive value of the examination context suggest about that decision?
+%======================================================================
+\section{Introduction}
+A US patent is granted only if the invention is new and not obvious. An examiner
+rejects a claim for lack of novelty under \snov{} when a single earlier document
+discloses all its elements, and for obviousness under \sobs{} when a person of
+ordinary skill would have reached it from earlier documents~\cite{mpep102,mpep103}.
+These are the two most common grounds of rejection.
 
-\subsection{From established measures to examiner decisions}
-We start with three complementary approaches from the novelty literature.
-Fleming links recombinant search to familiarity with technological components
-and their combinations~\cite{fleming}. Foster, Shi and Evans organize novelty
-as a violation of expectations shaped by prior knowledge and the search
-process; different fields can therefore require different
-measures~\cite{foster}. Arts, Hou and Gomez identify new technologies through
-previously unseen words and word combinations in patent text~\cite{arts}.
-These approaches motivate our first empirical stage, developed by Daniela:
-construct interpretable measures before asking whether learned text
-representations improve prediction.
+Innovation research measures novelty from patent data instead: from unusual
+combinations of technology classes~\cite{fleming}, from violations of the
+expectations set by prior knowledge, which may differ between
+fields~\cite{foster}, or from previously unseen words~\cite{arts}. These measures
+are usually validated against citations or later impact, rarely against the
+judgment of the expert whose job is to assess novelty. A patent may use unusual
+terms without being new in the legal sense, and a narrow claim may be new
+without unusual language. At the same time, examiners differ: which examiner
+handles an application significantly affects its outcome~\cite{lemley}.
 
-\textbf{Familiarity.} We count previous co-occurrences of each pair of a
-filing's four-character IPC subclasses. We summarize the mean and minimum of
-$\log(1+c)$ across pairs and repeat the calculation with five-year exponential
-decay. Fewer than two subclasses gives undefined pair scores. This is an
-adaptation, not an exact replication: it uses IPC pairs, log transforms and a
-history beginning in 1976, rather than reproducing the original classification
-and transformation choices.
+We use the examiner's \emph{first} office action, written before the applicant
+amends the claims, as an expert label and ask two questions. (1) \emph{At
+filing}: how well do the application's novelty measures, claims and text predict
+a \snov{} or \sobs{} rejection? (2) \emph{After examiner assignment}: how much
+does the examiner's history add? The first tells us whether legal novelty is
+visible in the application; the second, how much it depends on the person who
+judges it. We contribute a 510,413-application dataset joining patent text to
+rejection grounds, an out-of-time evaluation that adds novelty measures, text,
+retrieved prior art and examiner history step by step against simple baselines,
+and the three findings summarised in the abstract.
 
-\textbf{Class-code novelty.} We implement Foster et al.'s configurational,
-structural, atypicality, obscurity and peculiarity measures. They describe,
-respectively, distance from previous configurations, combinations across
-network communities, unexpectedly rare pairs, uncommon components and the
-connectivity of those components. The IPC co-occurrence network uses patents
-filed before the application's filing year. Detailed definitions and the
-configuration-model approximation are in Appendix~\ref{app:measures}.
-
-\textbf{Lexical novelty.} The current implementation concatenates title,
-abstract and claims, removes stopwords and number-only tokens, applies English
-Snowball stemming, and counts unique new unigrams, bigrams and trigrams relative
-to earlier filing years. Counts are not fractions. Future reuse is saved
-separately for retrospective validation and excluded from predictive features.
-The unavailable common-word list and the original corpus cannot be reproduced
-exactly. An older notebook evaluated a different implementation and is not
-used as evidence for the current one.
-
-The replication stage asks whether these measures relate to rejections, whether
-relationships vary by field, and whether they improve held-out AUC beyond
-controls and claim statistics. Association tests use training years only;
-predictive comparisons use the temporal protocol below. The current draft leaves
-the corresponding numerical entries blank until the shared exports arrive.
-
-\subsection{Patentability and computational prediction}
-Our targets are \snov{} (novelty) and \sobs{} (obviousness) rejections.
-Anticipation generally requires disclosure of the claimed elements in one
-reference, whereas obviousness concerns whether the invention as a whole would
-have been obvious to a person of ordinary skill~\cite{mpep102,mpep103}.
-Document-level similarity is therefore an imperfect proxy for either decision.
-Recent work instead evaluates feature-level claim matching against prior-art
-passages~\cite{fine}. That task motivates our retrieval experiments but differs
-from predicting whether any claim receives a first-action rejection.
-HUPD supplies application text and supports large-scale computational analysis
-of this setting~\cite{hupd}.
-
+%======================================================================
 \section{Data and evaluation}
-\subsection{Outcome construction and dataset limitations}
-We join HUPD applications to USPTO office-action outcomes and PatentsView
-metadata. The scope is G06F (computing), H01L (semiconductors) and A61K
-(pharmaceutical preparations), filed in 2008--2016. The shared table contains
-510,413 labeled applications before removing parsing flags. Each outcome is a
-binary indicator in the first non-final action (CTNF); both can be positive.
-An application with no observed action has an unknown outcome, not an acceptance.
-A rejection at this stage is not equivalent to eventual refusal or lack of
-scientific value.
+\subsection{Outcomes and scope}
+We join HUPD applications~\cite{hupd} to USPTO office-action outcomes and
+PatentsView metadata, for G06F (computing), H01L (semiconductors) and A61K
+(pharmaceuticals), filed 2008--2016. Each target is a binary indicator in the
+first non-final action (CTNF); both can be positive. Pre-AIA labels use the
+Office Action Research Dataset~\cite{lu}, post-AIA labels the USPTO rejection
+API, where \snov{} requires an actual rejection rather than a mention of the
+section. On 300 letters in both sources, agreement is 99\% for \sobs{} and 93\%
+for \snov{}. We exclude parsing-flagged letters (17.5\% pre-AIA, 1.2\%
+post-AIA); including them changes AUC by at most 0.007. We stop at 2016 because
+2017 filings are incomplete and shifted in composition. A first-action rejection
+is not a final refusal, and an application without an observed action has an
+unknown outcome.
 
-Pre-AIA labels use the Office Action Research Dataset, whose coverage ends in
-mid-2017~\cite{lu}. Post-AIA labels use the USPTO rejection API. For the API,
-\snov{} requires an actual rejection category, rather than any mention of the
-section. A 300-letter cross-source check gave 99\% agreement for \sobs{} and
-93\% for \snov{}; the API definition produces about three percentage points
-fewer \snov{} labels on that check. These source differences limit comparisons
-across periods. We exclude parsing-flagged actions in the primary analysis
-(17.5\% pre-AIA and 1.2\% post-AIA), retaining them for a sensitivity check.
+\textbf{Comparability of the years.} Applications are similar across splits: a
+classifier that tries to tell any two splits apart from field, entity size,
+continuation, foreign priority and claim counts reaches only 0.52--0.59 AUC.
+Examination changes more: the median time to first action falls from 857 days
+(2008) to 463 (2016), and \snov{} rates drift down within both periods (57\% to
+51\% pre-AIA, 48\% to 44\% post-AIA), which the rising share of continuations
+explains only in small part. Label coverage is 52--72\% of in-scope pre-AIA
+applications against 86--87\% post-AIA, so the pre-AIA labelled sample is a
+selected subset. These shifts are one more reason to test on later years.
 
-The text coverage is also selective: 2017 filings are incomplete and shifted in
-composition, while 2018 coverage is concentrated early in the year. We stop at
-2016. The study covers three fields and applications with observed labels;
-neither all technologies nor all applicants are represented uniformly.
+\subsection{Chronology, models and metrics}
+The America Invents Act (AIA) changed what counts as prior art from 16 March
+2013, so we fit each period separately. Pre-AIA trains on 2008--2010, validates
+on 2011 and tests on 2012--15 March 2013 (121,714 / 49,222 / 66,803
+applications); post-AIA uses 16 March 2013--2014, 2015 and 2016 (101,743 /
+59,337 / 58,522). Test rejection rates are 0.51/0.76 pre-AIA and 0.44/0.74
+post-AIA for \snov/\sobs.
 
-\subsection{Chronology, selection and metrics}
-We split at 16 March 2013, the AIA transition, and fit each period separately.
-Pre-AIA uses 2008--2010 for training, 2011 for validation, and 2012--15 March 2013
-for testing; post-AIA uses 16 March 2013--2014, 2015 and 2016. The corresponding
-baseline train/validation/test counts are 121,714/49,222/66,803 and
-101,743/59,337/58,522. Test rejection rates are 0.513/0.755 pre-AIA and
-0.440/0.736 post-AIA for \snov{}/\sobs{}.
+The baseline is logistic regression with balanced class weights, one-hot
+controls, median imputation with missingness indicators and standardisation, all
+fitted on training rows; $C\in\{0.001,\dots,10\}$ is chosen by
+leave-one-filing-year-out cross-validation. Neural architectures, epochs and
+context variants are chosen on the validation year, never on the test set; the
+selected model is refit on training plus validation and tested once. ROC-AUC is
+the main metric because it does not depend on a threshold or on the different
+base rates of the two targets; macro F1 with a validation-chosen threshold is
+also saved. We report 95\% bootstrap intervals (1,000 test resamples) and paired
+intervals for model differences.
 
-ROC-AUC is the primary metric because it measures ranking independently of the
-decision threshold. We additionally record macro F1, choosing its threshold on
-validation. Baseline logistic regression uses balanced class weights,
-training-fitted median imputation with missingness indicators, scaling and
-one-hot encoding. We choose $C\in\{0.001,0.01,0.1,1,10\}$ using leave-one-filing-year-out
-folds within training years, then refit on training and validation. These inner
-folds are grouped, not rolling forecasts; the final test period remains later.
+%======================================================================
+\section{Features}
+\textbf{Literature novelty measures} (definitions in Appendix~\ref{app:measures}).
+\emph{Familiarity}~\cite{fleming}: how often each pair of the application's IPC
+subclasses appeared together in earlier granted patents, with and without
+five-year decay. \emph{Class-code novelty}~\cite{foster}: the configurational,
+structural, atypicality, obscurity and peculiarity measures, computed on an IPC
+co-occurrence network of patents filed before the application's year.
+\emph{New words}~\cite{arts}: counts of stemmed unigrams, bigrams and trigrams of
+title, abstract and claims that appear in no earlier filing year. All are
+adaptations to IPC codes and our corpus, not exact replications.
 
-Neural architecture and epoch selection use validation. Selected ensemble
-context is chosen separately per target by validation AUC, never by the maximum
-test AUC. We report matched comparisons where available: claims encodings retain
-66,720 pre-AIA and 58,382 post-AIA test filings. Small coverage differences mean
-that comparisons with the baseline table are descriptive, not paired effects.
-Baseline AUC intervals use 1,000 test resamples; ensemble difference intervals
-use 700 paired resamples. They quantify test-sample uncertainty conditional on
-trained models, not the uncertainty of the entire model search. Numerous
-exploratory runs inspected the same test cohorts; they are archived and excluded
-from headline selection.
+\textbf{Claim statistics and controls.} Number of claims, words in claim~1 and
+total claim words; controls are field, small-entity status, continuation and
+foreign priority.
 
-\section{Experiments and results}
-\subsection{Establishing an interpretable baseline}
-Controls encode field, small-entity status, continuation and foreign status.
-Claim statistics summarize claim counts and lengths. Table~\ref{tab:report}
-shows the progression from a constant score to these interpretable predictors,
-the literature measures, and learned representations. Claim statistics improve
-AUC over controls, especially for \snov{}. The literature-measure rows and
-training-only association results are reserved for Daniela's forthcoming
-exports; we do not infer their performance from the later text experiments.
+\textbf{Text.} Frozen PatentSBERTa~\cite{patentsberta} encodes title and abstract,
+the first independent claim, and title, abstract and all claims, pooling CLS
+vectors over 256-token windows. The final text model projects each view to 128
+units, joins a 48-unit tabular projection and predicts both targets with two
+sigmoid outputs; three seeds are averaged (details in Appendix~\ref{app:impl}).
 
+\textbf{Prior-art evidence.} We compute the closest and top-ten mean similarity to
+earlier same-field documents within 15 years, then expand the pool to all US
+patent publications and add one retrieved centroid, or attention over four, to
+the text model. Only documents filed strictly before the application are used.
+
+\textbf{Examiner strictness.} The examiner is assigned before the first action. For
+each target, we estimate the examiner's rejection rate, shrunk toward the art
+unit (and the art unit toward the block rate $\bar r$):
+\begin{equation*}
+\hat r_{\text{unit}}=\frac{k_{\text{unit}}+m\bar r}{n_{\text{unit}}+m},\qquad
+\hat r_{\text{exam}}=\frac{k_{\text{exam}}+m\hat r_{\text{unit}}}{n_{\text{exam}}+m},
+\end{equation*}
+with $k$ rejections out of $n$ cases and $m\in\{5,20,100\}$ chosen on validation.
+Test rates use only training and validation years; training rows use
+leave-one-out rates, so a row's own label never enters its feature. Examiners
+are anonymous integer IDs.
+
+%======================================================================
+\section{Results}
 \input{tables/report_results.tex}
 
-\subsection{Does claim wording add information?}
-Title-and-abstract PatentSBERTa vectors provide a semantic baseline. A regularized
-MLP improves their test AUC to 0.645/0.660 pre-AIA and 0.663/0.665 post-AIA.
-Claim text is closer to the protected scope, so we separately encode the first
-independent claim and title, abstract and all claims. Frozen 768-dimensional
-vectors are pooled across 256-token windows. In a first-claim logistic pilot,
-the matched \snov{} gain over title/abstract was +0.053 pre-AIA and +0.017
-post-AIA; \sobs{} intervals included zero. This motivated full-cohort training,
-rather than treating every pilot as a separate report result.
+\subsection{Do literature novelty measures predict examiners?}
+Barely (Table~\ref{tab:report}). With controls, each family adds 0.001--0.018 AUC;
+on top of claim statistics, all measures together add 0.001 for \snov{} and
+0.007--0.015 for \sobs. Each measure alone scores 0.46--0.57. In training-only
+regressions with controls, many associations are statistically significant but
+small (most odds ratios per standard deviation between 0.85 and 1.15), and their
+direction often flips between fields: more novel subclass combinations go with
+more \sobs{} rejections in pharmaceuticals (odds ratio 1.4--1.7) but fewer in
+computing (0.9). The clearest legally plausible pattern is lexical: applications
+with more new bigrams and trigrams receive fewer \snov{} rejections (0.89--0.95).
+The measures also differ strongly between fields, as Foster et al.\ expect
+(Appendix~\ref{app:measures}).
 
-The final text model has separate $768\!\rightarrow\!128$ projections for the
-two text views and a 48-unit tabular projection, followed by a $256\!\rightarrow\!64$
-head with two sigmoid outputs. Three seeds (10, 37, 81) are averaged. AdamW uses
-learning rate 0.0006 and weight decay 0.025; class-weighted binary cross-entropy
-is optimized in batches of 1,024, for at most 20 epochs with patience four.
-The selected epoch is refit on training plus validation. Claims-text ensembles
-reach 0.668/0.678 pre-AIA and 0.686/0.681 post-AIA. Wording carries predictive
-information beyond simple claim size, but this comparison changes both text
-input and architecture; it is not an isolated causal effect of wording.
+\subsection{How far does the application text go?}
+Text carries more signal. Title and abstract embeddings reach 0.645--0.665;
+encoding the claims raises this to 0.668--0.686, and in a first-claim pilot the
+\snov{} gain over title and abstract was +0.053 pre-AIA and +0.017 post-AIA.
+Retrieved prior art adds little: the four-centroid context improves \sobs{} by
+0.005--0.006 (paired intervals above zero) and \snov{} by about 0.002, and
+replacing the same-field pool by the expanded US corpus changes AUC by less than
+0.0002. Even the expanded pool retrieves few of the references examiners cite
+(recall@100 rises from 4.7\% to 7.5\% pre-AIA and from 7.0\% to 8.2\% post-AIA). A frozen Qwen3-4B
+LLM~\cite{qwen} is near chance (0.485--0.525); a small LoRA fine-tuning pilot
+reaches 0.551--0.600, below PatentSBERTa on the same filings
+(0.678--0.693).\footnote{Qwen values come from rounded notebook snapshots.} More
+flexible models also add little: MLPs beat logistic regression by at most 0.018,
+and the six architectures we compared on the examiner inputs differ by less
+than 0.001 on validation. Text predictions therefore level off near 0.67--0.69. In practical terms,
+even the controls-and-claims model separates risk: the riskiest tenth of
+post-AIA applications receives a \snov{} rejection in 64\% of cases, the safest
+tenth in 23\%.
 
-\subsection{Does earlier-document context help?}
-We first add maximum and top-ten mean similarities to earlier documents.
-The initial same-field TF-IDF/SVD features have little incremental value beyond
-controls and claim statistics. We then expand the US comparison corpus and
-build semantic neighborhoods, separating document-pool coverage from the model
-that uses retrieved evidence. The intended lookback is 15 years, but available
-texts and dates limit coverage. Eligibility and publication-date checks do not
-make this a complete corpus of legally relevant prior art.
+\subsection{What does the examiner add?}
+More than any text feature. With only controls and claim statistics, examiner
+strictness reaches 0.678/0.718 for \snov{} and 0.766/0.770 for \sobs{}
+(pre/post-AIA), and 0.696--0.777 with a small MLP. For \sobs{} this exceeds the
+best text model by about 0.08; the art unit alone (0.67--0.68) nearly matches
+it. Adding the examiner widens the post-AIA \sobs{} rejection rate from 30\% in
+the safest decile to 95\% in the riskiest. These differences are not noise:
+rates computed on two random halves of the same examiner's applications agree
+closely (split-half reliability 0.90--0.92 for \snov{} and 0.95--0.96 for
+\sobs{} among examiners with at least 50 cases, who handle about 70\% of
+applications; Appendix~\ref{app:reliability}).
 
-For neural models, one retrieved centroid or attention over four centroids
-augments the query representation. The four-centroid variant also adds richer
-similarity features, so its effect cannot be attributed to attention alone.
-On matched filings, it improves \sobs{} AUC by 0.00494 (95\% paired interval
-[0.00359, 0.00632]) pre-AIA and 0.00594 [0.00407, 0.00787] post-AIA.
-The \snov{} increases are smaller, about 0.0015--0.0016. However, replacing the
-HUPD centroid with the expanded-corpus centroid changes AUC by less than 0.0002
-in all four comparisons, with intervals crossing zero.
-
-Expansion improves audited end-to-end citation recall@100 from 4.7\% to 7.5\%
-pre-AIA and 7.0\% to 8.2\% post-AIA. Most audited references remain unretrieved.
-Thus a larger pool alone is insufficient under our retrieval setup; weak gains
-do not show that prior art is uninformative. Accurate claim-element matching,
-non-US references and missing historical text remain plausible bottlenecks.
-
-\subsection{Can a general-purpose LLM replace the text model?}
-Frozen Qwen3-4B is near chance in the saved zero-shot evaluation
-(AUC 0.485--0.525 across arms and targets). A small LoRA pilot uses identical
-filing text with or without retrieved published claim passages. Filing-only AUC
-is 0.551--0.600 versus 0.513--0.559 with passages; PatentSBERTa scores
-0.678--0.693 on the same pilot test filings. This is a limited negative result:
-training cohorts are small, prompts truncate text, and retrieved passages may
-not contain the decisive evidence. The zero-shot context arm also changes the
-application-text token budget. We cannot interpret the two experiments as a
-matched estimate of the effect of fine-tuning. Qwen numbers currently come from
-rounded notebook snapshots and await confirmation against the cluster export.
-
-\subsection{What does examiner history explain?}
-To examine the decision process, we add the assigned examiner's historical
-rejection rate, shrunk toward the art-unit rate. This uses information beyond
-the filing itself and is reported separately. Training rates are leave-one-out;
-validation rates use training cases and test rates use training plus validation
-cases. Shrinkage is chosen from $\{5,20,100\}$ on validation. These are not
-strictly as-of-action-date histories for every training row.
-
-With controls and claim statistics, the examiner-conditioned logistic model
-reaches 0.678/0.766 pre-AIA and 0.718/0.770 post-AIA. The corresponding small MLP
-reaches 0.696/0.770 and 0.728/0.777. For examiners with at least 50 cases,
-Spearman--Brown split-half reliability is 0.905--0.918 for \snov{} and
-0.955--0.957 for \sobs{}. Persistent differences are therefore unlikely to be
-only small-sample noise in this group. They may nevertheless reflect assignment,
-technical specialization and case mix; prediction does not identify examiner
-bias or a causal effect of strictness.
+\subsection{How the two grounds relate, and stability}
+\snov{} and \sobs{} are not independent (Fig.~\ref{fig:cooccurrence}): in
+computing and semiconductors, \sobs{} is less frequent when \snov{} is also
+raised (G06F pre-AIA: 0.63 vs.\ 0.86), and both together occur less often than
+independence predicts. Examiners seem to use the grounds partly as alternatives:
+\snov{} when one document anticipates the claim, \sobs{} otherwise. A
+four-outcome softmax does not improve prediction (within 0.003 AUC). Over time
+(Fig.~\ref{fig:walk}), models without examiner information stay at 0.60--0.64
+in every filing year and
+lose less than 0.01 AUC when trained before the AIA and tested in 2016; models
+with examiner rates lose 0.05--0.07, because rates learned years earlier become
+outdated.
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.88\textwidth]{figures/cooccurrence.pdf}
-\caption{First-action co-occurrence in training and validation data. In computing
-and semiconductors, \sobs{} is less frequent when \snov{} is also raised. The
-pattern is weaker in pharmaceuticals and is descriptive, not a causal substitution effect.}
+\includegraphics[width=0.85\textwidth]{figures/cooccurrence.pdf}
+\caption{Share of applications with a \sobs{} rejection, depending on whether the
+same first action also raises \snov{} (training and validation years). The
+pattern is descriptive, not a causal substitution effect.}
 \label{fig:cooccurrence}
 \end{figure*}
 
-\balance
-\section{Interpretation and limits}
-Our experiments distinguish three objects often grouped under ``novelty'':
-unfamiliar components or language, a claim's relationship to earlier knowledge,
-and an examiner's recorded legal judgment. The literature measures address the
-first object; retrieval moves toward the second; the labels and examiner models
-address the third. Success on one need not imply success on the others.
-Figure~\ref{fig:cooccurrence} further suggests that the two legal grounds are not
-interchangeable learning targets. A four-outcome classifier does not improve
-marginal AUC over separate logistic models, despite their observed dependence.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/walk_forward.pdf}
+\caption{Walk-forward test AUC: each point is a logistic model trained only on
+earlier filing years of its period. The 2013 pre-AIA point covers 1 January to
+15 March only.}
+\label{fig:walk}
+\end{figure*}
 
-Temporal checks support caution. Claims-based performance is relatively stable
-across filing years, whereas transferring old examiner rates across the legal
-transition reduces AUC by about 0.06--0.07. That combines examiner turnover,
-history drift, source changes and legal-period differences; it is not an
-estimate of the AIA's effect. Including parsing-flagged letters changes the
-reported robustness AUCs by at most 0.007, but cannot repair missing outcomes.
+%======================================================================
+\section{Discussion and limitations}
+\textbf{Three meanings of novelty.} Our results separate three things often
+grouped under ``novelty'': unusual components or language (the literature
+measures), a claim's relation to earlier documents (text and retrieval), and an
+examiner's legal judgment (the labels). The first barely predicts the third, and
+the second only moderately. Literature measures are therefore not proxies for
+legal novelty, and their meaning depends on the field.
 
-Several limitations remain. Earlier filing dates do not guarantee that all
-training outcomes or granted-patent classifications were public at the prediction
-date. Frozen encoders and Qwen may have encountered historical test patents in
-pretraining. Retrieval omits much potentially relevant evidence. Test-sample
-intervals do not correct for repeated exploratory comparisons. Most importantly,
-the literature-measure evaluation must be completed before claiming improvement
-over the project's central replicated baselines.
+\textbf{How examiners judge.} \snov{} depends more on the application: claim
+statistics and claim text help it most, and its relation to the text is stable
+across the law change. \sobs{} depends much more on who examines: examiners'
+\sobs{} rates are highly consistent within each examiner yet range widely
+between examiners. This fits the legal standards: anticipation asks whether one
+document discloses the claim, a fairly objective test, while obviousness leaves
+room for judgment. The substitution pattern points the same way.
+
+\textbf{Limitations.} Labels cover only first actions, the two label sources
+differ slightly for \snov, and \snov{} rates drift over time, which affects
+calibration and thresholds more than ranking. Three fields are studied. Our prior-art pool misses
+older, foreign and non-patent documents, and retrieval finds few of the
+references examiners cite, so weak retrieval gains do not show that prior art is
+uninformative. Half of the examiners have fewer than seven training cases; their
+rates rely mostly on the art unit. Examiners are not assigned at random, so the
+examiner effect may partly reflect specialisation and case mix, not strictness.
+Frozen encoders and Qwen may have seen test patents in pretraining, and test
+intervals do not correct for the many comparisons we explored.
 
 \section{Conclusion}
-Claims-text representations predict first-action rejections better than the
-available structural baselines. Retrieved context adds modest information,
-particularly for obviousness, while a larger comparison corpus alone produces
-little improvement. Examiner history has substantial predictive value in a
-separate information setting. The scientific contribution is this separation
-of content, evidence and decision context, rather than a claim that a larger
-model measures novelty itself. Extending the findings to peer review would
-require a new evaluation with suitable outcomes, evidence and reviewer context.
+Using half a million first office actions as expert labels, we find that
+established novelty measures barely predict examiners' novelty judgments, that
+the application text predicts them only moderately (AUC about 0.67--0.69) and
+that this ceiling does not move with more flexible models, a larger prior-art
+pool or a general-purpose LLM. Knowing the examiner raises prediction to 0.73
+for \snov{} and 0.78 for \sobs. Novelty as judged in practice is thus partly a
+property of the examination, not only of the invention. Future work could
+match claim elements to prior-art passages~\cite{fine} and study how examiners' strictness
+forms over their careers.
 
+%======================================================================
 \clearpage
-\nobalance
 \section*{Ethical risks}
-A principal risk is using predicted rejection probabilities to screen inventions
-or evaluate examiners as though the predictions measured intrinsic merit or
-individual fairness. Applicants, especially those whose technologies or drafting
-styles are poorly represented in the training data, could lose access to funding,
-legal support or examination effort. Examiners could face reputational or
-employment consequences from rankings that conflate their decisions with case
-assignment and technical specialization. Downstream users of patented technology
-could also be affected if such screening discourages socially useful inventions.
-The potential harm is substantial if these research models become decision tools;
-we have not measured the probability of such deployment or individual-level harm.
+\textbf{Risk.} Our most predictive feature is a strictness score for individual
+patent examiners. Reused as rankings, such scores could expose civil servants to
+reputational or employment pressure, although they mix personal judgment with
+case assignment and specialisation, and could help applicants steer around
+strict examiners. Practitioner guides already describe using per-examiner
+statistics to avoid a difficult examiner, e.g.\ by filing a continuation in the
+hope of a different one~\cite{mbhb}, or by drafting an application so that it is
+assigned to a more favourable art unit~\cite{lexis}; since the examiner affects
+the outcome~\cite{lemley}, this can pay off. A second risk is using predicted
+rejection probabilities to screen inventions or applicants as if they measured
+intrinsic merit. We consider the severity moderate to substantial if these
+research models became decision tools; we did not measure the likelihood of such
+use.
 
-Our assessment uses the project's observed variation across fields, legal periods
-and label sources, together with the large predictive contribution of examiner
-history. These findings identify reasons that apparently accurate rankings could
-encode institutional patterns rather than an objective standard of novelty.
-They do not constitute a demographic fairness audit. We have therefore separated
-examiner-conditioned results from filing-input models, retained negative and
-uncertain comparisons, and avoided interpreting associations as causal evidence
-of bias. The analysis uses anonymous examiner identifiers and reports aggregate
-results rather than named rankings; pseudonymization does not guarantee that
-public records cannot be linked. Missing outcomes, selective patent coverage,
-uncertain historical availability and unmeasured applicant characteristics limit
-further assessment. We do not validate the models for automatic patent decisions,
-applicant triage or personnel evaluation. Any such use would require independent
-prospective evaluation, subgroup and calibration checks, and a process through
-which affected people can contest decisions. The present study supports analysis
-of recorded examination outcomes, with those deployment questions left unresolved.
+\textbf{Evaluation.} Our own results show why such scores are risky: they are
+highly reliable for examiners with many cases (split-half 0.90--0.96) and
+therefore identify individuals if linked to names, while rankings across fields,
+legal periods and label sources may encode institutional patterns rather than an
+objective standard of novelty.
+
+\textbf{Mitigation.} Examiner names are never stored: examiners become anonymous
+IDs when the data is built, and we report only aggregates, never named rankings.
+Shrinkage prevents extreme scores for examiners with few cases. We report
+examiner-conditioned results separately from filing-only models and do not
+interpret associations as evidence of bias. We do not validate the models for
+patent decisions, applicant triage or personnel evaluation; such use would need
+prospective evaluation, subgroup and calibration checks, and a way to contest
+decisions. One barrier remains: names are public in USPTO records, so a
+determined user could rebuild named scores; we can only avoid making it easier.
 
 \begin{thebibliography}{10}
+\bibitem{mpep102} USPTO, \emph{Manual of Patent Examining Procedure}, \S2131,
+``Anticipation.'' \url{https://www.uspto.gov/web/offices/pac/mpep/s2131.html}.
+\bibitem{mpep103} USPTO, \emph{Manual of Patent Examining Procedure}, \S2141,
+``Examination guidelines for determining obviousness.''
+\url{https://www.uspto.gov/web/offices/pac/mpep/s2141.html}.
 \bibitem{fleming} L. Fleming, ``Recombinant uncertainty in technological search,''
 \emph{Management Science}, vol. 47, no. 1, pp. 117--132, 2001.
 \bibitem{foster} J. G. Foster, F. Shi, and J. Evans, ``Surprise! Measuring novelty
@@ -314,14 +305,9 @@ as expectation violation,'' SocArXiv, 2021. doi: 10.31235/osf.io/2t46f.
 \bibitem{arts} S. Arts, J. Hou, and J. C. Gomez, ``Natural language processing to
 identify the creation and impact of new technologies in patent text: Code, data,
 and new measures,'' \emph{Research Policy}, vol. 50, no. 2, 104144, 2021.
-\bibitem{mpep102} USPTO, \emph{Manual of Patent Examining Procedure}, \S2131,
-``Anticipation.'' \url{https://www.uspto.gov/web/offices/pac/mpep/s2131.html}.
-\bibitem{mpep103} USPTO, \emph{Manual of Patent Examining Procedure}, \S2141,
-``Examination guidelines for determining obviousness.''
-\url{https://www.uspto.gov/web/offices/pac/mpep/s2141.html}.
-\bibitem{fine} V. Knappich, A. H\"atty, S. Razniewski, and A. Friedrich,
-``Is it novel and why? Fine-grained patent novelty prediction based on passage
-retrieval,'' SIGIR, 2026. arXiv:2605.02392.
+\bibitem{lemley} M. A. Lemley and B. Sampat, ``Examiner characteristics and patent
+office outcomes,'' \emph{Review of Economics and Statistics}, vol. 94, no. 3,
+pp. 817--827, 2012.
 \bibitem{hupd} M. Suzgun et al., ``The Harvard USPTO Patent Dataset: A large-scale,
 well-structured, and multi-purpose corpus of patent applications,'' 2023.
 arXiv:2207.04043.
@@ -332,100 +318,110 @@ SSRN:3024621.
 \url{https://huggingface.co/AI-Growth-Lab/PatentSBERTa}.
 \bibitem{qwen} Qwen Team, ``Qwen3-4B-Instruct-2507,'' model and model card.
 \url{https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507}.
+\bibitem{fine} V. Knappich, A. H\"atty, S. Razniewski, and A. Friedrich,
+``Is it novel and why? Fine-grained patent novelty prediction based on passage
+retrieval,'' SIGIR, 2026. arXiv:2605.02392.
+\bibitem{mbhb} McDonnell Boehnen Hulbert \& Berghoff LLP, ``Patent prosecution data
+analytics.'' \url{https://mbhb.com/?p=1130}. Accessed 16 Dec.\ 2026.
+\bibitem{lexis} LexisNexis Intellectual Property Solutions, ``Using data and
+analytics to overcome patent prosecution challenges.''
+\url{https://www.lexisnexisip.com/?p=31144}. Accessed 16 Dec.\ 2026.
 \end{thebibliography}
 
-\clearpage
 \appendices
-\section{Measure definitions and replication status}\label{app:measures}
-Let $S_x$ be the set of distinct IPC subclasses in application $x$. Familiarity
+\section{Novelty measures: definitions and replication}\label{app:measures}
+Let $S_x$ be the set of distinct IPC subclasses of application $x$. Familiarity
 uses $c_{ab}(t)=\sum_{i:t_i<t}\mathbf{1}[a,b\in S_i]$ for each unordered pair
 in $S_x$, with decayed counts replacing each contribution by
-$\exp[-(t-t_i)/(5\ \mathrm{years})]$. Mean and minimum summaries are computed
-after applying $\log(1+c)$. Historical filings are taken from granted patents;
-this retrospective pool is not equivalent to information available at filing.
+$\exp[-(t-t_i)/(5\ \mathrm{years})]$; we keep the mean and minimum of
+$\log(1+c)$ over pairs. It is undefined with fewer than two subclasses
+(coverage 28\% pre-AIA, 16\% post-AIA). History comes from granted patents since
+1976, which is not exactly the information available at filing.
 
-For Foster-style measures, the current code computes median Hamming distance
-from earlier patents with the same main subclass (configurational); the number
-of cross-community pairs divided by $|S_x|$ (structural); the negative tenth
-percentile of pairwise standardized deviations from a configuration-model
-expectation (atypicality); $-|S_x|^{-1}\sum_{k\in S_x}\log(s_k+1)$ (obscurity);
-and $|S_x|/\sum_{k\in S_x}(d_k/p_k)$ (peculiarity). Here $s_k$ is weighted degree,
-$d_k$ is unweighted degree and $p_k$ counts earlier patents containing $k$.
-Louvain community detection uses seed 42. The atypicality implementation follows
-the working paper's printed approximation
-$E[w_{kl}]=s_ks_l/m$ and $\sigma=(s_ks_l/m)/(1-2s_ks_l/m^2)$, with $m$ the total
-strength; it should not be silently replaced by a Poisson square root.
+Foster-style measures: median Hamming distance from earlier patents with the
+same main subclass (configurational); cross-community pairs divided by $|S_x|$
+(structural, Louvain with seed 42); the negative tenth percentile of pairwise
+standardized deviations from a configuration-model expectation
+$E[w_{kl}]=s_ks_l/m$, $\sigma=(s_ks_l/m)/(1-2s_ks_l/m^2)$, as printed in the
+working paper (atypicality); $-|S_x|^{-1}\sum_{k\in S_x}\log(s_k+1)$
+(obscurity); and $|S_x|/\sum_{k\in S_x}(d_k/p_k)$ (peculiarity), with $s_k$
+weighted degree, $d_k$ unweighted degree and $p_k$ earlier patents containing
+$k$. New words follow Arts et al.: lower-cased title, abstract and claims,
+stopword and number removal, Snowball stemming; future reuse is computed only for
+validation and never used as a feature.
 
-The planned association analysis orients each score toward novelty and estimates
-training-only standardized odds ratios, alone and with controls. It also checks
-within-field associations and between-field distribution differences. Eventual
-grant status is a separate retrospective validation outcome, never an input.
-The following entries are intentionally reserved for the forthcoming result files:
+Each score is oriented so that higher means more novel and standardized. On
+training years only, we fit logistic regressions of each target on each measure,
+alone and with controls, overall and within each field. Main results (odds ratio
+per standard deviation, with controls): \emph{familiarity} has no clear link
+with \snov{} (1.01--1.04) but more novel combinations go with more \sobs{}
+(1.08--1.39), driven by pharmaceuticals (1.42--1.73) while computing goes the
+other way (0.91--0.93). \emph{Foster measures} give mixed signs: obscurity
+1.17--1.54 and peculiarity 0.64--0.86 for \sobs, configurational 1.29 for \snov{} but
+0.59 for \sobs{} pre-AIA. \emph{New words}: more new bigrams and trigrams go with fewer \snov{}
+rejections (0.89--0.95). Kruskal--Wallis tests confirm that all measures differ
+between fields ($p<10^{-100}$; effect size $\epsilon^2$ up to 0.62 for
+peculiarity), as Foster et al.\ report. Full estimates are in
+\path{results/results_replication_*.csv}.
 
-\begin{center}
-\small
-\begin{tabular}{p{0.49\columnwidth}cc}
+\section{Additional implementation details}\label{app:impl}
+The text model uses GELU, layer normalization and dropout 0.35 in the text
+projections and a $256\!\rightarrow\!64$ head with dropout 0.35 and 0.20; AdamW
+with learning rate 0.0006 and weight decay 0.025, class-weighted binary
+cross-entropy, batches of 1,024, at most 20 epochs with patience four, seeds 10,
+37 and 81. Context vectors are projected to 128 units; four-centroid attention
+has four heads and adds richer similarity features, so its gain is not due to
+attention alone. The context variant is chosen per target by validation AUC.
+The examiner MLP compares hidden layers $(16)$, $(64)$, $(32,16)$ with L2
+regularization $10^{-4}$ or $10^{-2}$; $(64)$ with $10^{-2}$ is selected in both
+periods. Qwen3-4B-Instruct-2507 is evaluated zero-shot with four one-token
+answers; the LoRA pilot uses rank-16 query/value adapters, $\alpha=32$, dropout
+0.05, two epochs, AdamW with peak learning rate 0.0002, on 1,594/126 (pre) and
+1,229/243 (post) training/validation filings and 2,498/2,495 test filings.
+
+\section{Reliability of examiner strictness}\label{app:reliability}
+For each period, we split every examiner's training and validation applications
+into two random halves, compute the rejection rate on each half, correlate the
+two rates across examiners, and apply the Spearman--Brown correction $2r/(1+r)$.
+The median examiner has 6--7 applications, but the 1,300 examiners with at least
+50 handle about 70\% of applications.
+
+\begin{center}\small
+\begin{tabular}{lcccc}
 \toprule
-Replication check & Estimate & Uncertainty\\\midrule
-Familiarity and rejection & \pending & \pending\\
-Foster measures and rejection & \pending & \pending\\
-New-word counts and rejection & \pending & \pending\\
-Field heterogeneity & \pending & \pending\\
-Agreement with published lexical scores & \pending & \pending\\\bottomrule
+ & \multicolumn{2}{c}{Pre-AIA} & \multicolumn{2}{c}{Post-AIA} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Examiners with & \snov & \sobs & \snov & \sobs \\
+\midrule
+$\ge$20 applications  & 0.84 & 0.93 & 0.88 & 0.93 \\
+$\ge$50 applications  & 0.90 & 0.96 & 0.92 & 0.95 \\
+$\ge$100 applications & 0.93 & 0.97 & 0.95 & 0.97 \\
+\bottomrule
 \end{tabular}
 \end{center}
 
-\section{Additional implementation details}
-The PatentSBERTa checkpoint is frozen~\cite{patentsberta}. We use CLS vectors,
-normalize window embeddings, and pool them to document vectors. The text model
-uses GELU activations, layer normalization and dropout 0.35 in text projections;
-the head uses dropout 0.35 and 0.20. Context vectors are projected to 128 units;
-four-centroid attention has four heads. Each seed selects an epoch using mean
-validation AUC across the two outcomes. The ensemble averages probabilities,
-then selects a context variant by target-specific validation AUC. Its saved
-macro F1 values use validation-selected thresholds on a 0.01 grid.
-
-The examiner MLP is a separate experiment. The examiner MLP searches hidden layers
-$(16)$, $(64)$ and $(32,16)$ with regularization $10^{-4}$ or $10^{-2}$; the
-selected network has 64 hidden units and regularization $10^{-2}$ in each period.
-
-Qwen3-4B-Instruct-2507~\cite{qwen} is evaluated with four one-token answer options
-in the frozen setting. The LoRA pilot uses rank-16 query/value adapters,
-$\alpha=32$, dropout 0.05 and a two-output classification head. It trains for two
-epochs with AdamW, peak learning rate 0.0002, weight decay 0.01, effective batch
-size 32 and 5\% warmup. Both arms receive the same filing text; the passage arm
-adds up to four earlier US publications. Training/validation counts are
-1,594/126 pre-AIA and 1,229/243 post-AIA. Test sizes are 2,498 and 2,495.
-The comparison is matched on test filings but not on training protocols or
-outcome-availability rules. Rounded snapshot values and paired intervals are
-in \path{results/results_qwen_snapshot.csv}.
-
-\section{Reproduction and evidence}
+\section{Reproduction}
 {\raggedright
-The report is rebuilt from saved results with the packages in
-\path{requirements-report.txt} and Tectonic:
+All tables and this report are rebuilt from the saved results:
 \begin{verbatim}
 python run.py report
 python run.py check
 \end{verbatim}
-The first command builds the PDF; the second lists unfinished submission items.
-Source rows are recorded in \path{results/results_report_table.csv}.
-
-Full retraining also needs the data and model caches described in
-\path{docs/data.md} and the original GPU environment. Cluster paths require
-adaptation. Sample execution does not reproduce full-cohort AUC. The final
-commit URL, data snapshot and original Qwen metrics remain to be supplied.
+Source rows are in \path{results/results_report_table.csv}. Full retraining
+needs the data described in \path{docs/data.md} and, for the text models, a GPU;
+a 2\% data sample runs the baseline and examiner models without the full data.
 \par}
 
 \section{AI use and author responsibility}
-An OpenAI coding assistant was used to inspect repository code and saved results,
-review the supervisor briefing and course requirements, draft and edit report
-text, create report-building and checking utilities, and check numerical
-consistency and document layout. Qwen was also evaluated as an experimental
-predictor, as described above; that use is separate from assistance with research
-and writing. The assistant did not supply missing replication results, and the
-report leaves those entries blank. The authors must review the generated prose,
-verify citations and results against their original runs, and take responsibility
-for the final submission. This disclosure covers the assistance documented in
-this repository session; each author should add any other AI use before submission.
+We used AI assistants throughout the project. An OpenAI coding assistant was used
+to inspect repository code and saved results, create report-building and
+checking utilities, draft and edit report text, and check numerical consistency
+and layout. Claude (Anthropic) was used to plan the research design, explain
+methods, draft parts of the pipeline code, which we reviewed, ran and modified,
+review code for data leakage, and draft and edit report text. Qwen was evaluated
+as an experimental predictor; that is part of the research, not writing help.
+The assistants did not supply results: every number comes from code we ran,
+and we checked the text against our result files. [Daniela: add your AI use.]
+The research questions, interpretations and final decisions are ours, and we
+take full responsibility for the submission.
 \end{document}
